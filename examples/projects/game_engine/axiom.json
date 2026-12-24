@@ -1,0 +1,8 @@
+{
+  "name": "game_engine",
+  "version": "1.0.0",
+  "edition": "2026",
+  "description": "A simple game engine demonstrating OOP and inheritance",
+  "targets": ["x86_64-apple-darwin"],
+  "dependencies": {}
+}

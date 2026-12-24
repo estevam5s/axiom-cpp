@@ -1,0 +1,37 @@
+module ex07_closures;
+
+import std.console.Console;
+
+fn dobro(x: i32) -> i32 {
+    return x * 2;
+}
+
+fn triplo(x: i32) -> i32 {
+    return x * 3;
+}
+
+fn soma(a: i32, b: i32) -> i32 {
+    return a + b;
+}
+
+fn is_par(x: i32) -> bool {
+    return x % 2 == 0;
+}
+
+class ClosuresDemo {
+    pub fn main() -> void {
+        Console.println("=== Example #7: Functions ===");
+        Console.println("");
+        
+        Console.println("dobro(5) = " + dobro(5).to_string());
+        Console.println("triplo(4) = " + triplo(4).to_string());
+        
+        let fator = 10;
+        Console.println("5 * 10 = " + (5 * fator).to_string());
+        
+        Console.println("soma(3, 7) = " + soma(3, 7).to_string());
+        
+        Console.println("is_par(4) = " + is_par(4).to_string());
+        Console.println("is_par(5) = " + is_par(5).to_string());
+    }
+}

@@ -1,0 +1,315 @@
+module std.math;
+
+pub class Math {
+    pub const PI: f64 = 3.14159265358979323846;
+    pub const E: f64 = 2.71828182845904523536;
+    pub const TAU: f64 = 6.28318530717958647692;
+    pub const SQRT2: f64 = 1.41421356237309504880;
+    pub const LN2: f64 = 0.69314718055994530942;
+    pub const LN10: f64 = 2.30258509299404568402;
+    
+    pub static fn abs<T>(x: T) -> T where T: Numeric {
+        if x < T::zero() {
+            return -x;
+        }
+        x
+    }
+    
+    pub static fn abs_f64(x: f64) -> f64 {
+        if x < 0.0 { -x } else { x }
+    }
+    
+    pub static fn abs_f32(x: f32) -> f32 {
+        if x < 0.0 { -x } else { x }
+    }
+    
+    pub static fn abs_i32(x: i32) -> i32 {
+        if x < 0 { -x } else { x }
+    }
+    
+    pub static fn abs_i64(x: i64) -> i64 {
+        if x < 0 { -x } else { x }
+    }
+    
+    pub static fn ceil(x: f64) -> f64 {
+        x.ceil()
+    }
+    
+    pub static fn floor(x: f64) -> f64 {
+        x.floor()
+    }
+    
+    pub static fn round(x: f64) -> f64 {
+        x.round()
+    }
+    
+    pub static fn trunc(x: f64) -> f64 {
+        x.trunc()
+    }
+    
+    pub static fn sqrt(x: f64) -> f64
+        requires x >= 0.0
+    {
+        x.sqrt()
+    }
+    
+    pub static fn cbrt(x: f64) -> f64 {
+        if x < 0.0 {
+            return -(-x).cbrt();
+        }
+        x.cbrt()
+    }
+    
+    pub static fn pow(base: f64, exp: f64) -> f64 {
+        base.pow(exp)
+    }
+    
+    pub static fn exp(x: f64) -> f64 {
+        x.exp()
+    }
+    
+    pub static fn exp2(x: f64) -> f64 {
+        2.0.pow(x)
+    }
+    
+    pub static fn ln(x: f64) -> f64
+        requires x > 0.0
+    {
+        x.ln()
+    }
+    
+    pub static fn log(x: f64, base: f64) -> f64
+        requires x > 0.0 && base > 0.0 && base != 1.0
+    {
+        x.ln() / base.ln()
+    }
+    
+    pub static fn log10(x: f64) -> f64
+        requires x > 0.0
+    {
+        x.log10()
+    }
+    
+    pub static fn log2(x: f64) -> f64
+        requires x > 0.0
+    {
+        x.log2()
+    }
+    
+    pub static fn sin(x: f64) -> f64 {
+        x.sin()
+    }
+    
+    pub static fn cos(x: f64) -> f64 {
+        x.cos()
+    }
+    
+    pub static fn tan(x: f64) -> f64 {
+        x.tan()
+    }
+    
+    pub static fn asin(x: f64) -> f64
+        requires x >= -1.0 && x <= 1.0
+    {
+        x.asin()
+    }
+    
+    pub static fn acos(x: f64) -> f64
+        requires x >= -1.0 && x <= 1.0
+    {
+        x.acos()
+    }
+    
+    pub static fn atan(x: f64) -> f64 {
+        x.atan()
+    }
+    
+    pub static fn atan2(y: f64, x: f64) -> f64 {
+        y.atan2(x)
+    }
+    
+    pub static fn sinh(x: f64) -> f64 {
+        (x.exp() - (-x).exp()) / 2.0
+    }
+    
+    pub static fn cosh(x: f64) -> f64 {
+        (x.exp() + (-x).exp()) / 2.0
+    }
+    
+    pub static fn tanh(x: f64) -> f64 {
+        let e2x = (2.0 * x).exp();
+        (e2x - 1.0) / (e2x + 1.0)
+    }
+    
+    pub static fn degrees_to_radians(degrees: f64) -> f64 {
+        degrees * (Math::PI / 180.0)
+    }
+    
+    pub static fn radians_to_degrees(radians: f64) -> f64 {
+        radians * (180.0 / Math::PI)
+    }
+    
+    pub static fn clamp<T>(value: T, min: T, max: T) -> T
+        where T: Numeric + Comparable<T>
+    {
+        if value < min { return min; }
+        if value > max { return max; }
+        value
+    }
+    
+    pub static fn min<T>(a: T, b: T) -> T where T: Numeric + Comparable<T> {
+        if a < b { a } else { b }
+    }
+    
+    pub static fn max<T>(a: T, b: T) -> T where T: Numeric + Comparable<T> {
+        if a > b { a } else { b }
+    }
+    
+    pub static fn sign<T>(x: T) -> i32 where T: Numeric + Comparable<T> {
+        if x < T::zero() { return -1; }
+        if x > T::zero() { return 1; }
+        0
+    }
+    
+    pub static fn is_nan(x: f64) -> bool {
+        x != x
+    }
+    
+    pub static fn is_infinite(x: f64) -> bool {
+        x == f64::infinity() || x == f64::neg_infinity()
+    }
+    
+    pub static fn is_finite(x: f64) -> bool {
+        !Math::is_nan(x) && !Math::is_infinite(x)
+    }
+    
+    pub static fn lerp(a: f64, b: f64, t: f64) -> f64 {
+        a + (b - a) * t
+    }
+    
+    pub static fn distance(x1: f64, y1: f64, x2: f64, y2: f64) -> f64 {
+        let dx = x2 - x1;
+        let dy = y2 - y1;
+        Math::sqrt(dx * dx + dy * dy)
+    }
+    
+    pub static fn distance_3d(x1: f64, y1: f64, z1: f64, x2: f64, y2: f64, z2: f64) -> f64 {
+        let dx = x2 - x1;
+        let dy = y2 - y1;
+        let dz = z2 - z1;
+        Math::sqrt(dx * dx + dy * dy + dz * dz)
+    }
+}
+
+pub interface Numeric {
+    fn zero() -> Self;
+    fn one() -> Self;
+}
+
+pub interface Comparable<T> {
+    fn compare_to(&self, other: &T) -> i32;
+    fn lt(&self, other: &T) -> bool;
+    fn gt(&self, other: &T) -> bool;
+    fn eq(&self, other: &T) -> bool;
+}
+
+pub class Complex {
+    real: f64;
+    imaginary: f64;
+    
+    pub fn new(real: f64, imaginary: f64) -> Self {
+        Self { real, imaginary }
+    }
+    
+    pub fn from_polar(r: f64, theta: f64) -> Self {
+        Self {
+            real: r * theta.cos(),
+            imaginary: r * theta.sin()
+        }
+    }
+    
+    pub fn add(&self, other: &Complex) -> Complex {
+        Complex::new(self.real + other.real, self.imaginary + other.imaginary)
+    }
+    
+    pub fn sub(&self, other: &Complex) -> Complex {
+        Complex::new(self.real - other.real, self.imaginary - other.imaginary)
+    }
+    
+    pub fn mul(&self, other: &Complex) -> Complex {
+        Complex::new(
+            self.real * other.real - self.imaginary * other.imaginary,
+            self.real * other.imaginary + self.imaginary * other.real
+        )
+    }
+    
+    pub fn div(&self, other: &Complex) -> Complex {
+        let denom = other.real * other.real + other.imaginary * other.imaginary;
+        Complex::new(
+            (self.real * other.real + self.imaginary * other.imaginary) / denom,
+            (self.imaginary * other.real - self.real * other.imaginary) / denom
+        )
+    }
+    
+    pub fn magnitude(&self) -> f64 {
+        Math::sqrt(self.real * self.real + self.imaginary * self.imaginary)
+    }
+    
+    pub fn argument(&self) -> f64 {
+        Math::atan2(self.imaginary, self.real)
+    }
+    
+    pub fn conjugate(&self) -> Complex {
+        Complex::new(self.real, -self.imaginary)
+    }
+    
+    pub fn to_string(&self) -> String {
+        if self.imaginary >= 0.0 {
+            return self.real.to_string() + " + " + self.imaginary.to_string() + "i";
+        }
+        self.real.to_string() + " - " + (-self.imaginary).to_string() + "i"
+    }
+}
+
+pub class Random {
+    seed: u64;
+    
+    pub fn new() -> Self {
+        Self { seed: 12345 }
+    }
+    
+    pub fn with_seed(seed: u64) -> Self {
+        Self { seed }
+    }
+    
+    pub fn next_u32(&mut self) -> u32 {
+        self.seed = self.seed.wrapping_mul(1103515245).wrapping_add(12345);
+        (self.seed >> 16) as u32
+    }
+    
+    pub fn next_u64(&mut self) -> u64 {
+        ((self.next_u32() as u64) << 32) | (self.next_u32() as u64)
+    }
+    
+    pub fn next_f64(&mut self) -> f64 {
+        (self.next_u32() as f64) / (u32::MAX as f64)
+    }
+    
+    pub fn next_in_range(&mut self, min: u32, max: u32) -> u32 {
+        min + (self.next_u32() % (max - min + 1))
+    }
+    
+    pub fn next_f64_in_range(&mut self, min: f64, max: f64) -> f64 {
+        min + (max - min) * self.next_f64()
+    }
+    
+    pub fn shuffle<T>(&mut self, vec: &mut Vec<T>) -> void {
+        let n = vec.len();
+        if n <= 1 { return; }
+        
+        for i in (1..n).rev() {
+            let j = self.next_in_range(0, i as u32) as usize;
+            vec.swap(i, j);
+        }
+    }
+}

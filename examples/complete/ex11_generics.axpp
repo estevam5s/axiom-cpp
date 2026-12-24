@@ -1,0 +1,37 @@
+module ex11_generics;
+
+import std.console.Console;
+
+class Box {
+    value: i32;
+}
+
+class Pair {
+    first: i32;
+    second: i32;
+}
+
+fn max_value(a: i32, b: i32) -> i32 {
+    if a > b {
+        return a;
+    }
+    return b;
+}
+
+class GenericsDemo {
+    pub fn main() -> void {
+        Console.println("=== Example #11: Generics ===");
+        Console.println("");
+        
+        let mut box = Box {};
+        box.value = 42;
+        Console.println("Box value: " + box.value.to_string());
+        
+        let mut pair = Pair {};
+        pair.first = 10;
+        pair.second = 20;
+        
+        let m = max_value(pair.first, pair.second);
+        Console.println("Max: " + m.to_string());
+    }
+}

@@ -1,0 +1,35 @@
+module ex02_variables;
+
+import std.console.Console;
+
+class VariablesDemo {
+    pub fn main() -> void {
+        Console.println("=== Example #2: Variables ===");
+        Console.println("");
+        
+        let x = 42;
+        let name = "Axiom";
+        let mut age = 25;
+        
+        let count: i32 = 100;
+        let price: f64 = 19.99;
+        let is_valid: bool = true;
+        
+        const MAX_SIZE = 1000;
+        const PI = 3.14159;
+        
+        Console.println("Integer: " + x.to_string());
+        Console.println("String: " + name);
+        Console.println("Mutable int: " + age.to_string());
+        
+        age = 26;
+        Console.println("After mutation: " + age.to_string());
+        
+        Console.println("Explicit i32: " + count.to_string());
+        Console.println("Explicit f64: " + price.to_string());
+        Console.println("Boolean: " + is_valid.to_string());
+        
+        Console.println("Constant MAX_SIZE: " + MAX_SIZE.to_string());
+        Console.println("Constant PI: " + PI.to_string());
+    }
+}

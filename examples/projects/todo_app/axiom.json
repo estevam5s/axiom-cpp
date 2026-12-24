@@ -1,0 +1,8 @@
+{
+  "name": "todo_app",
+  "version": "1.0.0",
+  "edition": "2026",
+  "description": "A CLI task manager built with Axiom++",
+  "targets": ["x86_64-apple-darwin"],
+  "dependencies": {}
+}

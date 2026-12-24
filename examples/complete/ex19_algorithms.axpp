@@ -1,0 +1,36 @@
+module ex19_algorithms;
+
+import std.console.Console;
+
+fn factorial(n: i32) -> i32 {
+    if n <= 1 {
+        return 1;
+    }
+    return n * factorial(n - 1);
+}
+
+fn fibonacci(n: i32) -> i32 {
+    if n <= 1 {
+        return n;
+    }
+    return fibonacci(n - 1) + fibonacci(n - 2);
+}
+
+class AlgorithmsDemo {
+    pub fn main() -> void {
+        Console.println("=== Example #19: Algorithms ===");
+        Console.println("");
+        
+        let f = factorial(5);
+        Console.println("Factorial 5 = " + f.to_string());
+        
+        let fib = fibonacci(7);
+        Console.println("Fibonacci 7 = " + fib.to_string());
+        
+        let mut sum = 0;
+        for i in 1..6 {
+            sum += i;
+        }
+        Console.println("Sum 1..5 = " + sum.to_string());
+    }
+}

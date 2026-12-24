@@ -1,0 +1,98 @@
+# Node modules
+node_modules/
+package-lock.json
+
+# Compiled source
+*.com
+*.class
+*.dll
+*.exe
+*.o
+*.so
+*.out
+*.a
+*.dylib
+
+# Rust/Cargo
+/target/
+Cargo.lock
+
+# C/C++
+*.obj
+*.gch
+*.pch
+*.pdb
+*.ilk
+*.lib
+*.exp
+*.idb
+*.suo
+*.sdf
+*.ipch
+*.aps
+*.ncb
+*.user
+*.opt
+*.plg
+*.v12.suo
+*.VC.db
+*.VC.VC.opendb
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+build/
+
+# Mac system files
+.DS_Store
+
+# Logs
+*.log
+
+# IDEs and editors
+.vscode/
+.idea/
+*.sublime-workspace
+*.sublime-project
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Node
+node_modules/
+
+# Misc
+*.tmp
+*.swp
+*.bak
+
+# Environment files
+.env
+.env.*
+
+# Coverage
+coverage/
+
+# Test output
+*.gcda
+*.gcno
+*.gcov
+
+# Backup files
+*~
+
+# Packages
+*.7z
+*.dmg
+*.gz
+*.iso
+*.jar
+*.rar
+*.tar
+*.zip
+
+# Others
+*.orig

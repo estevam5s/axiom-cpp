@@ -1,0 +1,23 @@
+module test_hello_world;
+
+import std.console.Console;
+
+class TestHelloWorld {
+    pub fn test_print() -> bool {
+        Console.println("Test: Hello World Print");
+        true
+    }
+}
+
+class Main {
+    pub fn main() -> void {
+        let test = TestHelloWorld::new();
+        let result = test.test_print();
+        
+        if result {
+            Console.println("All tests passed!");
+        } else {
+            Console.println("Some tests failed!");
+        }
+    }
+}

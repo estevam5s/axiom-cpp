@@ -1,0 +1,23 @@
+module ex14_collections;
+
+import std.console.Console;
+
+class CollectionsDemo {
+    pub fn main() -> void {
+        Console.println("=== Example #14: Collections ===");
+        Console.println("");
+        
+        Console.println("Using Vec and Map from stdlib");
+        
+        let n = 5;
+        let doubled = n * 2;
+        Console.println("5 * 2 = " + doubled.to_string());
+        
+        let mut sum = 0;
+        for i in 1..5 {
+            sum += i;
+        }
+        
+        Console.println("Sum 1..4 = " + sum.to_string());
+    }
+}

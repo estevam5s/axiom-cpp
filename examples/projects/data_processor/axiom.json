@@ -1,0 +1,8 @@
+{
+  "name": "data_processor",
+  "version": "1.0.0",
+  "edition": "2026",
+  "description": "Data processing pipeline with generics and functional programming",
+  "targets": ["x86_64-apple-darwin"],
+  "dependencies": {}
+}

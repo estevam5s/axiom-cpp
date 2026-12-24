@@ -1,0 +1,26 @@
+module ex17_encapsulation;
+
+import std.console.Console;
+
+class SafeBank {
+    balance: i32;
+}
+
+class EncapsulationDemo {
+    pub fn main() -> void {
+        Console.println("=== Example #17: Encapsulation ===");
+        Console.println("");
+        
+        let mut bank = SafeBank {};
+        bank.balance = 500;
+        
+        Console.println("Private balance: " + bank.balance.to_string());
+        
+        bank.balance = bank.balance + 100;
+        Console.println("After deposit: " + bank.balance.to_string());
+        
+        if bank.balance > 0 {
+            Console.println("Bank is solvent");
+        }
+    }
+}

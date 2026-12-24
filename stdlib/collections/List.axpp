@@ -1,0 +1,441 @@
+module std.collections;
+
+pub class Vec<T> {
+    data: [T];
+    length: usize;
+    capacity: usize;
+    
+    pub fn new() -> Self {
+        Self { 
+            data: [], 
+            length: 0, 
+            capacity: 0 
+        }
+    }
+    
+    pub fn with_capacity(capacity: usize) -> Self {
+        Self { 
+            data: [], 
+            length: 0, 
+            capacity: capacity 
+        }
+    }
+    
+    pub fn len(&self) -> usize {
+        self.length
+    }
+    
+    pub fn is_empty(&self) -> bool {
+        self.length == 0
+    }
+    
+    pub fn capacity(&self) -> usize {
+        self.capacity
+    }
+    
+    pub fn push(&mut self, value: T) -> void {
+        if self.length >= self.capacity {
+            let new_capacity = if self.capacity == 0 { 4 } else { self.capacity * 2 };
+            self.reserve(new_capacity);
+        }
+        self.data[self.length] = value;
+        self.length += 1;
+    }
+    
+    pub fn pop(&mut self) -> ?T {
+        if self.length > 0 {
+            self.length -= 1;
+            Some(self.data[self.length])
+        } else {
+            None
+        }
+    }
+    
+    pub fn get(&self, index: usize) -> ?T {
+        if index < self.length {
+            Some(self.data[index])
+        } else {
+            None
+        }
+    }
+    
+    pub fn get_mut(&mut self, index: usize) -> ?&mut T {
+        if index < self.length {
+            Some(&mut self.data[index])
+        } else {
+            None
+        }
+    }
+    
+    pub fn set(&mut self, index: usize, value: T) -> void {
+        if index < self.length {
+            self.data[index] = value;
+        }
+    }
+    
+    pub fn first(&self) -> ?T {
+        self.get(0)
+    }
+    
+    pub fn last(&self) -> ?T {
+        if self.length > 0 {
+            Some(self.data[self.length - 1])
+        } else {
+            None
+        }
+    }
+    
+    pub fn reserve(&mut self, additional: usize) -> void {
+        let new_capacity = self.capacity + additional;
+        let mut new_data = Vec::with_capacity(new_capacity);
+        for i in 0..self.length {
+            new_data.push(self.data[i]);
+        }
+        self.data = new_data;
+        self.capacity = new_capacity;
+    }
+    
+    pub fn clear(&mut self) -> void {
+        self.length = 0;
+    }
+    
+    pub fn contains(&self, value: &T) -> bool {
+        for i in 0..self.length {
+            if self.data[i] == *value {
+                return true;
+            }
+        }
+        false
+    }
+    
+    pub fn index_of(&self, value: &T) -> ?usize {
+        for i in 0..self.length {
+            if self.data[i] == *value {
+                return Some(i);
+            }
+        }
+        None
+    }
+    
+    pub fn remove(&mut self, index: usize) -> ?T {
+        if index < self.length {
+            let value = self.data[index];
+            for i in index..(self.length - 1) {
+                self.data[i] = self.data[i + 1];
+            }
+            self.length -= 1;
+            Some(value)
+        } else {
+            None
+        }
+    }
+    
+    pub fn insert(&mut self, index: usize, value: T) -> void {
+        if index <= self.length {
+            if self.length >= self.capacity {
+                self.reserve(1);
+            }
+            for i in self.length..index + 1 {
+                self.data[i] = self.data[i - 1];
+            }
+            self.data[index] = value;
+            self.length += 1;
+        }
+    }
+    
+    pub fn append(&mut self, other: &Vec<T>) -> void {
+        for i in 0..other.length {
+            self.push(other.data[i]);
+        }
+    }
+    
+    pub fn reverse(&mut self) -> void {
+        let mut left = 0;
+        let mut right = self.length;
+        
+        while left < right {
+            let temp = self.data[left];
+            self.data[left] = self.data[right - 1];
+            self.data[right - 1] = temp;
+            left += 1;
+            right -= 1;
+        }
+    }
+    
+    @complexity(O(n))
+    pub fn sort(&mut self) where T: Comparable<T> {
+        // Quick sort implementation
+        self.quick_sort(0, self.length);
+    }
+    
+    fn quick_sort(&mut self, low: usize, high: usize) -> void {
+        if low < high {
+            let pivot = self.partition(low, high);
+            self.quick_sort(low, pivot);
+            self.quick_sort(pivot + 1, high);
+        }
+    }
+    
+    fn partition(&mut self, low: usize, high: usize) -> usize {
+        let pivot = self.data[high - 1];
+        let mut i = low;
+        
+        for j in low..(high - 1) {
+            if self.data[j] < pivot {
+                let temp = self.data[i];
+                self.data[i] = self.data[j];
+                self.data[j] = temp;
+                i += 1;
+            }
+        }
+        
+        let temp = self.data[i];
+        self.data[i] = self.data[high - 1];
+        self.data[high - 1] = temp;
+        
+        i
+    }
+    
+    @complexity(O(n))
+    pub fn dedup(&mut self) where T: Eq {
+        if self.length == 0 { return; }
+        
+        let mut write_index = 1;
+        
+        for i in 1..self.length {
+            if self.data[i] != self.data[write_index - 1] {
+                self.data[write_index] = self.data[i];
+                write_index += 1;
+            }
+        }
+        
+        self.length = write_index;
+    }
+    
+    pub fn iter(&self) -> VecIterator<T> {
+        VecIterator { vec: self, index: 0 }
+    }
+    
+    pub fn into_iter(self) -> IntoVecIterator<T> {
+        IntoVecIterator { vec: self, index: 0 }
+    }
+}
+
+pub class VecIterator<T> {
+    vec: &Vec<T>;
+    index: usize;
+    
+    pub fn next(&mut self) -> ?&T {
+        if self.index < self.vec.length {
+            let value = &self.vec.data[self.index];
+            self.index += 1;
+            Some(value)
+        } else {
+            None
+        }
+    }
+}
+
+pub class IntoVecIterator<T> {
+    vec: Vec<T>;
+    index: usize;
+    
+    pub fn next(&mut self) -> ?T {
+        if self.index < self.vec.length {
+            let value = self.vec.data[self.index];
+            self.index += 1;
+            Some(value)
+        } else {
+            None
+        }
+    }
+}
+
+pub module list {
+    pub class List<T> {
+        elements: Vec<T>;
+        
+        pub fn new() -> Self {
+            Self { elements: Vec::new() }
+        }
+        
+        pub fn from(items: [T]) -> Self {
+            let mut list = Self::new();
+            for item in items {
+                list.elements.push(item);
+            }
+            list
+        }
+        
+        pub fn len(&self) -> usize {
+            self.elements.len()
+        }
+        
+        @complexity(O(1))
+        pub fn get(&self, index: usize) -> ?T {
+            self.elements.get(index)
+        }
+        
+        @complexity(O(1))
+        pub fn first(&self) -> ?T {
+            self.elements.first()
+        }
+        
+        @complexity(O(1))
+        pub fn last(&self) -> ?T {
+            self.elements.last()
+        }
+        
+        @complexity(O(1))
+        pub fn push(&mut self, value: T) -> void {
+            self.elements.push(value);
+        }
+        
+        @complexity(O(1))
+        pub fn pop(&mut self) -> ?T {
+            self.elements.pop()
+        }
+        
+        @complexity(O(n))
+        pub fn contains(&self, value: &T) -> bool {
+            self.elements.contains(value)
+        }
+        
+        @complexity(O(n))
+        pub fn find(&self, predicate: Fn(&T) -> bool) -> ?usize {
+            for i in 0..self.elements.len() {
+                if let Some(v) = self.elements.get(i) {
+                    if predicate(v) {
+                        return Some(i);
+                    }
+                }
+            }
+            None
+        }
+        
+        @complexity(O(n))
+        pub fn filter(&self, predicate: Fn(&T) -> bool) -> List<T> {
+            let mut result = List::new();
+            for i in 0..self.elements.len() {
+                if let Some(v) = self.elements.get(i) {
+                    if predicate(v) {
+                        result.push(v);
+                    }
+                }
+            }
+            result
+        }
+        
+        @complexity(O(n))
+        pub fn map<U>(&self, transform: Fn(T) -> U) -> List<U> {
+            let mut result = List::new();
+            for i in 0..self.elements.len() {
+                if let Some(v) = self.elements.get(i) {
+                    result.push(transform(v));
+                }
+            }
+            result
+        }
+        
+        @complexity(O(n))
+        pub fn reduce<U>(&self, initial: U, accumulator: Fn(U, T) -> U) -> U {
+            let mut result = initial;
+            for i in 0..self.elements.len() {
+                if let Some(v) = self.elements.get(i) {
+                    result = accumulator(result, v);
+                }
+            }
+            result
+        }
+        
+        @complexity(O(n))
+        pub fn fold<U>(&self, initial: U, op: Fn(U, &T) -> U) -> U {
+            let mut result = initial;
+            for i in 0..self.elements.len() {
+                if let Some(v) = self.elements.get(i) {
+                    result = op(result, v);
+                }
+            }
+            result
+        }
+        
+        @complexity(O(n))
+        pub fn flatmap<U>(&self, transform: Fn(T) -> List<U>) -> List<U> {
+            let mut result = List::new();
+            for i in 0..self.elements.len() {
+                if let Some(v) = self.elements.get(i) {
+                    let mapped = transform(v);
+                    for j in 0..mapped.elements.len() {
+                        if let Some(item) = mapped.elements.get(j) {
+                            result.push(item);
+                        }
+                    }
+                }
+            }
+            result
+        }
+        
+        @complexity(O(n log n))
+        pub fn sorted(&self) -> List<T> where T: Comparable<T> {
+            let mut result = self.elements.clone();
+            result.sort();
+            List { elements: result }
+        }
+        
+        @complexity(O(n))
+        pub fn distinct(&self) -> List<T> where T: Eq {
+            let mut result = List::new();
+            for i in 0..self.elements.len() {
+                if let Some(v) = self.elements.get(i) {
+                    if !result.contains(v) {
+                        result.push(v);
+                    }
+                }
+            }
+            result
+        }
+        
+        @complexity(O(1))
+        pub fn take(&self, n: usize) -> List<T> {
+            let mut result = List::new();
+            let count = if n > self.elements.len() { self.elements.len() } else { n };
+            for i in 0..count {
+                if let Some(v) = self.elements.get(i) {
+                    result.push(v);
+                }
+            }
+            result
+        }
+        
+        @complexity(O(n))
+        pub fn skip(&self, n: usize) -> List<T> {
+            let mut result = List::new();
+            let start = if n > self.elements.len() { self.elements.len() } else { n };
+            for i in start..self.elements.len() {
+                if let Some(v) = self.elements.get(i) {
+                    result.push(v);
+                }
+            }
+            result
+        }
+        
+        pub fn iter(&self) -> ListIterator<T> {
+            ListIterator { list: self, index: 0 }
+        }
+    }
+    
+    pub class ListIterator<T> {
+        list: &List<T>;
+        index: usize;
+        
+        pub fn next(&mut self) -> ?&T {
+            if self.index < self.list.len() {
+                let value = self.list.get(self.index);
+                self.index += 1;
+                value
+            } else {
+                None
+            }
+        }
+    }
+}

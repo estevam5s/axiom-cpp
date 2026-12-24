@@ -1,0 +1,56 @@
+module ex04_control_flow;
+
+import std.console.Console;
+
+enum Day {
+    Sunday,
+    Monday,
+    Tuesday,
+    Wednesday,
+    Thursday,
+    Friday,
+    Saturday
+}
+
+class ControlFlowDemo {
+    pub fn main() -> void {
+        Console.println("=== Example #4: Control Flow ===");
+        Console.println("");
+        
+        let score = 85;
+        Console.println("Score: " + score.to_string());
+        
+        if score >= 90 {
+            Console.println("Grade: A");
+        } else if score >= 80 {
+            Console.println("Grade: B");
+        } else if score >= 70 {
+            Console.println("Grade: C");
+        } else if score >= 60 {
+            Console.println("Grade: D");
+        } else {
+            Console.println("Grade: F");
+        }
+        
+        Console.println("");
+        
+        let day = Day::Wednesday;
+        Console.println("Day: Wednesday");
+        
+        if day == Day::Sunday {
+            Console.println("It's Sunday!");
+        } else if day == Day::Monday {
+            Console.println("It's Monday!");
+        } else if day == Day::Tuesday {
+            Console.println("It's Tuesday!");
+        } else if day == Day::Wednesday {
+            Console.println("It's Wednesday!");
+        } else if day == Day::Thursday {
+            Console.println("It's Thursday!");
+        } else if day == Day::Friday {
+            Console.println("It's Friday!");
+        } else {
+            Console.println("It's Saturday!");
+        }
+    }
+}

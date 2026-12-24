@@ -1,0 +1,180 @@
+module contracts;
+
+import std.console.Console;
+
+interface Comparable<T> {
+    fn compare_to(other: &T) -> i32
+        requires self.is_valid()
+        ensures result >= -1 && result <= 1;
+    
+    @complexity(O(1))
+    fn hash() -> u64
+        ensures result != 0;
+    
+    fn is_valid() -> bool;
+}
+
+interface Printable {
+    fn to_string() -> String;
+    
+    default fn print() -> void {
+        Console.println(self.to_string());
+    }
+}
+
+class Person implements Comparable<Person>, Printable {
+    name: String;
+    age: u32;
+    email: String;
+    
+    invariant self.age < 150;
+    invariant self.name.len() > 0;
+    invariant self.email.len() > 0 && self.email.contains("@");
+    
+    pub fn new(name: String, age: u32, email: String) -> Self
+        requires name.len() > 0
+        requires age < 150
+        requires email.len() > 0 && email.contains("@")
+        ensures self.name == name
+        ensures self.age == age
+        ensures self.email == email
+    {
+        Self { name, age, email }
+    }
+    
+    pub fn get_name(&self) -> String {
+        self.name.clone()
+    }
+    
+    pub fn get_age(&self) -> u32 {
+        self.age
+    }
+    
+    pub fn set_age(&mut self, new_age: u32) -> void
+        requires new_age < 150
+        ensures self.age == new_age
+    {
+        self.age = new_age;
+    }
+    
+    pub override fn compare_to(other: &Person) -> i32 {
+        self.age.cmp(&other.age) as i32
+    }
+    
+    @complexity(O(n))
+    pub override fn hash() -> u64 {
+        let mut hash: u64 = 0;
+        for i in 0..self.name.len() {
+            hash = hash * 31 + (self.name[i] as u64);
+        }
+        hash ^ (self.age as u64 * 37)
+    }
+    
+    pub override fn is_valid() -> bool {
+        self.age < 150 && self.name.len() > 0 && self.email.contains("@")
+    }
+    
+    pub override fn to_string() -> String {
+        "Person(name: " + self.name + 
+        ", age: " + self.age.to_string() + 
+        ", email: " + self.email + ")"
+    }
+}
+
+class BankAccount {
+    balance: f64;
+    account_number: String;
+    holder_name: String;
+    
+    invariant self.balance >= 0.0;
+    invariant self.account_number.len() == 10;
+    
+    pub fn new(account_number: String, holder_name: String, initial_balance: f64) -> Self
+        requires initial_balance >= 0.0
+        requires account_number.len() == 10
+        requires holder_name.len() > 0
+        ensures self.balance == initial_balance
+        ensures self.account_number == account_number
+        ensures self.holder_name == holder_name
+    {
+        Self { 
+            account_number, 
+            holder_name, 
+            balance: initial_balance 
+        }
+    }
+    
+    pub fn deposit(&mut self, amount: f64) -> Result<void, String>
+        requires amount > 0.0
+        ensures self.balance == old(self.balance) + amount
+    {
+        if amount <= 0.0 {
+            return Err("Deposit amount must be positive".to_string());
+        }
+        self.balance += amount;
+        Ok(())
+    }
+    
+    pub fn withdraw(&mut self, amount: f64) -> Result<f64, String>
+        requires amount > 0.0
+        ensures if result.is_ok() { result.unwrap() <= old(self.balance) }
+    {
+        if amount > self.balance {
+            return Err("Insufficient funds".to_string());
+        }
+        if amount <= 0.0 {
+            return Err("Withdrawal amount must be positive".to_string());
+        }
+        self.balance -= amount;
+        Ok(amount)
+    }
+    
+    pub fn get_balance(&self) -> f64 {
+        self.balance
+    }
+}
+
+class BankingDemo {
+    pub fn main() -> void {
+        let person = Person::new(
+            "John Doe".to_string(),
+            30,
+            "john@example.com".to_string()
+        );
+        
+        Console.println(person.to_string());
+        
+        let mut account = BankAccount::new(
+            "1234567890".to_string(),
+            "John Doe".to_string(),
+            1000.0
+        );
+        
+        match account.deposit(500.0) {
+            Ok(_) => Console.println("Deposited successfully"),
+            Err(e) => Console.println("Error: " + e)
+        }
+        
+        match account.withdraw(200.0) {
+            Ok(amount) => Console.println("Withdrew: " + amount.to_string()),
+            Err(e) => Console.println("Error: " + e)
+        }
+        
+        Console.println("Balance: " + account.get_balance().to_string());
+        
+        let other_person = Person::new(
+            "Jane Smith".to_string(),
+            25,
+            "jane@example.com".to_string()
+        );
+        
+        let cmp = person.compare_to(&other_person);
+        if cmp > 0 {
+            Console.println("Person is older");
+        } else if cmp < 0 {
+            Console.println("Other person is older");
+        } else {
+            Console.println("Same age");
+        }
+    }
+}

@@ -1,0 +1,315 @@
+module http_server;
+
+import std.console.Console;
+import std.net.*;
+
+interface HttpHandler {
+    fn handle(request: HttpRequest) -> HttpResponse;
+}
+
+actor RequestHandler {
+    handler: HttpHandler;
+    request_count: u64;
+    
+    pub fn new(handler: HttpHandler) -> Self {
+        Self {
+            handler,
+            request_count: 0
+        }
+    }
+    
+    pub async fn handle_request(request: HttpRequest) -> HttpResponse {
+        self.request_count += 1;
+        
+        let response = self.handler.handle(request);
+        
+        response
+    }
+    
+    pub fn get_request_count(&self) -> u64 {
+        self.request_count
+    }
+}
+
+actor ConnectionHandler {
+    address: SocketAddress;
+    is_active: bool;
+    
+    pub fn new(address: SocketAddress) -> Self {
+        Self {
+            address,
+            is_active: true
+        }
+    }
+    
+    pub async fn handle_connection(&mut self, stream: TcpStream) -> void {
+        Console.println("Handling connection from: " + stream.peer_addr().to_string());
+    }
+    
+    pub fn close(&mut self) -> void {
+        self.is_active = false;
+    }
+    
+    pub fn is_active(&self) -> bool {
+        self.is_active
+    }
+}
+
+actor HttpServer {
+    host: String;
+    port: u16;
+    listener: ?TcpListener;
+    is_running: bool;
+    request_handler: ?RequestHandler;
+    active_connections: u32;
+    total_requests: u64;
+    
+    pub fn new(host: String, port: u16) -> Self {
+        Self {
+            host,
+            port,
+            listener: None,
+            is_running: false,
+            request_handler: None,
+            active_connections: 0,
+            total_requests: 0
+        }
+    }
+    
+    pub fn start(&mut self, handler: HttpHandler) -> Result<void, NetError> {
+        let addr = SocketAddress::new(self.host.clone(), self.port);
+        
+        let listener = TcpListener::bind(addr)?;
+        listener.listen()?;
+        
+        self.listener = Some(listener);
+        self.request_handler = Some(RequestHandler::new(handler));
+        self.is_running = true;
+        
+        Console.println("Server started on http://" + self.host + ":" + self.port.to_string());
+        
+        Ok(())
+    }
+    
+    pub fn stop(&mut self) -> void {
+        self.is_running = false;
+        Console.println("Server stopped");
+    }
+    
+    pub fn run(&mut self) -> void {
+        Console.println("Server is running. Press Ctrl+C to stop.");
+        
+        let demo_requests = self.create_demo_requests();
+        
+        for request in demo_requests {
+            let response = self.handle_demo_request(request);
+            self.total_requests += 1;
+        }
+    }
+    
+    fn create_demo_requests(&self) -> Vec<HttpRequest> {
+        let mut requests = Vec::new();
+        
+        let get_home = url.Url::parse("/").unwrap();
+        requests.push(HttpRequest::get(get_home));
+        
+        let get_about = url.Url::parse("/about").unwrap();
+        requests.push(HttpRequest::get(get_about));
+        
+        let get_api = url.Url::parse("/api/users").unwrap();
+        requests.push(HttpRequest::get(get_api));
+        
+        let post_data = url.Url::parse("/api/data").unwrap();
+        requests.push(HttpRequest::post(post_data));
+        
+        requests
+    }
+    
+    fn handle_demo_request(&self, request: HttpRequest) -> HttpResponse {
+        let path = request.url().path();
+        
+        let status_code: u16;
+        let body: String;
+        
+        match path {
+            "/" => {
+                status_code = 200;
+                body = self.render_homepage();
+            },
+            "/about" => {
+                status_code = 200;
+                body = self.render_about();
+            },
+            "/api/users" => {
+                status_code = 200;
+                body = self.render_api_users();
+            },
+            "/api/data" => {
+                status_code = 201;
+                body = "{\"status\": \"created\"}".to_string();
+            },
+            _ => {
+                status_code = 404;
+                body = self.render_404();
+            }
+        }
+        
+        let mut headers = Map::new();
+        headers.set("Content-Type".to_string(), "text/html".to_string());
+        headers.set("Server".to_string(), "Axiom++/1.0".to_string());
+        
+        HttpResponse::new(status_code, "OK".to_string(), headers, body.as_bytes().to_vec())
+    }
+    
+    fn render_homepage(&self) -> String {
+        "<html><head><title>Axiom++ Server</title></head><body><h1>Welcome to Axiom++ Server!</h1><p>This is a demo HTTP server built with the Actor Model.</p></body></html>".to_string()
+    }
+    
+    fn render_about(&self) -> String {
+        "<html><head><title>About</title></head><body><h1>About</h1><p>Axiom++ HTTP Server using Actor Model for concurrency.</p></body></html>".to_string()
+    }
+    
+    fn render_api_users(&self) -> String {
+        "[{\"id\": 1, \"name\": \"Alice\"}, {\"id\": 2, \"name\": \"Bob\"}, {\"id\": 3, \"name\": \"Charlie\"}]".to_string()
+    }
+    
+    fn render_404(&self) -> String {
+        "<html><head><title>404 Not Found</title></head><body><h1>404 - Page Not Found</h1></body></html>".to_string()
+    }
+    
+    pub fn get_stats(&self) -> ServerStats {
+        ServerStats {
+            is_running: self.is_running,
+            active_connections: self.active_connections,
+            total_requests: self.total_requests
+        }
+    }
+}
+
+struct ServerStats {
+    is_running: bool,
+    active_connections: u32,
+    total_requests: u64
+}
+
+class StaticHandler implements HttpHandler {
+    root_path: String;
+    
+    pub fn new(root_path: String) -> Self {
+        Self { root_path }
+    }
+    
+    pub override fn handle(request: HttpRequest) -> HttpResponse {
+        let path = request.url().path();
+        
+        let mut headers = Map::new();
+        
+        if path.ends_with(".css") {
+            headers.set("Content-Type".to_string(), "text/css".to_string());
+        } else if path.ends_with(".js") {
+            headers.set("Content-Type".to_string(), "application/javascript".to_string());
+        } else if path.ends_with(".json") {
+            headers.set("Content-Type".to_string(), "application/json".to_string());
+        } else {
+            headers.set("Content-Type".to_string(), "text/html".to_string());
+        }
+        
+        HttpResponse::new(200, "OK".to_string(), headers, Vec::new())
+    }
+}
+
+class JsonApiHandler implements HttpHandler {
+    pub override fn handle(request: HttpRequest) -> HttpResponse {
+        let path = request.url().path();
+        
+        let (status, body) = if path.starts_with("/api/") {
+            (200, self.handle_api(path))
+        } else {
+            (404, "{\"error\": \"Not found\"}".to_string())
+        };
+        
+        let mut headers = Map::new();
+        headers.set("Content-Type".to_string(), "application/json".to_string());
+        headers.set("Access-Control-Allow_Origin".to_string(), "*".to_string());
+        
+        HttpResponse::new(status, "OK".to_string(), headers, body.as_bytes().to_vec())
+    }
+    
+    fn handle_api(&self, path: &str) -> String {
+        match path {
+            "/api/status" => "{\"status\": \"ok\", \"version\": \"1.0\"}".to_string(),
+            "/api/time" => "{\"timestamp\": 1739899200}".to_string(),
+            _ => "{\"error\": \"Unknown endpoint\"}".to_string()
+        }
+    }
+}
+
+class Router {
+    routes: Map<String, HttpHandler>;
+    
+    pub fn new() -> Self {
+        Self { routes: Map::new() }
+    }
+    
+    pub fn get(&mut self, path: String, handler: HttpHandler) -> &mut Self {
+        self.routes.set("GET:".to_string() + &path, handler);
+        self
+    }
+    
+    pub fn post(&mut self, path: String, handler: HttpHandler) -> &mut Self {
+        self.routes.set("POST:".to_string() + &path, handler);
+        self
+    }
+    
+    pub fn handle(&self, request: &HttpRequest) -> HttpResponse {
+        let method = match request.method() {
+            HttpMethod::Get => "GET",
+            HttpMethod::Post => "POST",
+            _ => "GET"
+        };
+        
+        let key = method.to_string() + ":" + request.url().path();
+        
+        match self.routes.get(&key) {
+            Some(handler) => handler.handle(request.clone()),
+            None => {
+                let mut headers = Map::new();
+                headers.set("Content-Type".to_string(), "text/plain".to_string());
+                HttpResponse::new(404, "Not Found".to_string(), headers, "404 Not Found".as_bytes().to_vec())
+            }
+        }
+    }
+}
+
+class Main {
+    pub fn main() -> void {
+        Console.println("===========================================");
+        Console.println("   Axiom++ HTTP Server Demo v1.0");
+        Console.println("===========================================");
+        Console.println("");
+        
+        let mut server = HttpServer::new("127.0.0.1".to_string(), 8080);
+        
+        let handler = JsonApiHandler::new();
+        
+        match server.start(handler) {
+            Ok(_) => {
+                server.run();
+                
+                let stats = server.get_stats();
+                Console.println("");
+                Console.println("--- Server Statistics ---");
+                Console.println("Running: " + stats.is_running.to_string());
+                Console.println("Total Requests: " + stats.total_requests.to_string());
+            },
+            Err(e) => {
+                Console.println("Failed to start server: " + e.to_string());
+            }
+        }
+        
+        server.stop();
+        
+        Console.println("");
+        Console.println("===========================================");
+    }
+}

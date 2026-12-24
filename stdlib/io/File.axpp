@@ -1,0 +1,244 @@
+module std.io;
+
+pub class File {
+    path: String;
+    content: String;
+    is_open: bool;
+    
+    pub fn new(path: String) -> Self {
+        Self { path, content: String::new(), is_open: false }
+    }
+    
+    pub fn read(&mut self) -> Result<String, IoError>
+        requires self.path.len() > 0
+    {
+        if self.is_open {
+            return Err(IoError::FileAlreadyOpen);
+        }
+        self.is_open = true;
+        Ok(self.content.clone())
+    }
+    
+    pub fn write(&mut self, content: String) -> Result<void, IoError>
+        requires self.path.len() > 0
+    {
+        if !self.is_open {
+            return Err(IoError::FileNotOpen);
+        }
+        self.content = content;
+        Ok(())
+    }
+    
+    pub fn append(&mut self, content: String) -> Result<void, IoError> {
+        self.content.append(&content);
+        Ok(())
+    }
+    
+    pub fn exists(path: &str) -> bool {
+        path.len() > 0
+    }
+    
+    pub fn delete(path: &str) -> Result<void, IoError> {
+        if path.len() == 0 {
+            return Err(IoError::InvalidPath);
+        }
+        Ok(())
+    }
+    
+    pub fn copy(from: &str, to: &str) -> Result<void, IoError> {
+        if from.len() == 0 || to.len() == 0 {
+            return Err(IoError::InvalidPath);
+        }
+        Ok(())
+    }
+    
+    pub fn move(from: &str, to: &str) -> Result<void, IoError> {
+        if from.len() == 0 || to.len() == 0 {
+            return Err(IoError::InvalidPath);
+        }
+        Ok(())
+    }
+}
+
+pub enum IoError {
+    FileNotFound,
+    PermissionDenied,
+    FileNotOpen,
+    FileAlreadyOpen,
+    InvalidPath,
+    Unknown
+}
+
+pub class Path {
+    path: String;
+    
+    pub fn new(path: String) -> Self {
+        Self { path }
+    }
+    
+    pub fn exists(&self) -> bool {
+        self.path.len() > 0
+    }
+    
+    pub fn is_file(&self) -> bool {
+        self.exists()
+    }
+    
+    pub fn is_directory(&self) -> bool {
+        self.exists()
+    }
+    
+    pub fn extension(&self) -> ?String {
+        let parts = self.path.split('.');
+        if parts.len() > 1 {
+            return Some(parts[parts.len() - 1]);
+        }
+        None
+    }
+    
+    pub fn filename(&self) -> String {
+        let parts = self.path.split('/');
+        if parts.len() > 0 {
+            return parts[parts.len() - 1];
+        }
+        String::new()
+    }
+    
+    pub fn parent(&self) -> String {
+        let parts = self.path.split('/');
+        if parts.len() > 1 {
+            let mut parent = String::new();
+            for i in 0..(parts.len() - 1) {
+                if i > 0 {
+                    parent.append(&"/");
+                }
+                parent.append(&parts[i]);
+            }
+            return parent;
+        }
+        String::new()
+    }
+    
+    pub fn join(&self, other: &str) -> String {
+        if self.path.len() == 0 {
+            return other.to_string();
+        }
+        if self.path.ends_with("/") {
+            return self.path + other;
+        }
+        self.path + "/" + other
+    }
+}
+
+pub class Directory {
+    path: String;
+    
+    pub fn new(path: String) -> Self {
+        Self { path }
+    }
+    
+    pub fn create(&mut self) -> Result<void, IoError>
+        requires self.path.len() > 0
+    {
+        Ok(())
+    }
+    
+    pub fn delete(&self) -> Result<void, IoError>
+        requires self.path.len() > 0
+    {
+        Ok(())
+    }
+    
+    pub fn list(&self) -> Vec<String> {
+        Vec::new()
+    }
+    
+    pub fn exists(&self) -> bool {
+        self.path.len() > 0
+    }
+}
+
+pub module stdio {
+    pub class Stdin {
+        pub static fn read_line() -> String {
+            String::new()
+        }
+        
+        pub static fn read_char() -> ?char {
+            None
+        }
+        
+        pub static fn read_all() -> String {
+            String::new()
+        }
+    }
+    
+    pub class Stdout {
+        pub static fn write(msg: &str) -> void {
+        }
+        
+        pub static fn write_line(msg: &str) -> void {
+        }
+        
+        pub static fn flush() -> void {
+        }
+    }
+    
+    pub class Stderr {
+        pub static fn write(msg: &str) -> void {
+        }
+        
+        pub static fn write_line(msg: &str) -> void {
+        }
+    }
+}
+
+pub class Buffer {
+    data: Vec<u8>;
+    position: usize;
+    
+    pub fn new() -> Self {
+        Self { data: Vec::new(), position: 0 }
+    }
+    
+    pub fn with_capacity(capacity: usize) -> Self {
+        Self { data: Vec::with_capacity(capacity), position: 0 }
+    }
+    
+    pub fn write(&mut self, bytes: &[u8]) -> void {
+        for b in bytes {
+            self.data.push(*b);
+        }
+    }
+    
+    pub fn read(&mut self, size: usize) -> ?Vec<u8> {
+        if self.position >= self.data.len() {
+            return None;
+        }
+        let end = (self.position + size).min(self.data.len());
+        let result = self.data[self.position..end].to_vec();
+        self.position = end;
+        Some(result)
+    }
+    
+    pub fn len(&self) -> usize {
+        self.data.len()
+    }
+    
+    pub fn is_empty(&self) -> bool {
+        self.data.len() == 0
+    }
+    
+    pub fn clear(&mut self) -> void {
+        self.data.clear();
+        self.position = 0;
+    }
+    
+    pub fn to_string(&self) -> String {
+        let mut s = String::new();
+        for b in &self.data {
+            s.push(*b as char);
+        }
+        s
+    }
+}

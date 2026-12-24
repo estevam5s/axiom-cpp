@@ -1,0 +1,25 @@
+module ex16_actor_model;
+
+import std.console.Console;
+
+class BankAccountActor {
+    balance: i32;
+}
+
+class ActorModelDemo {
+    pub fn main() -> void {
+        Console.println("=== Example #16: Actor Model ===");
+        Console.println("");
+        
+        let mut account = BankAccountActor {};
+        account.balance = 1000;
+        
+        Console.println("Actor balance: " + account.balance.to_string());
+        
+        account.balance = account.balance + 100;
+        Console.println("After credit: " + account.balance.to_string());
+        
+        account.balance = account.balance - 50;
+        Console.println("After debit: " + account.balance.to_string());
+    }
+}

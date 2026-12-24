@@ -1,0 +1,24 @@
+module ex06_functions;
+
+import std.console.Console;
+
+fn add(a: i32, b: i32) -> i32 {
+    return a + b;
+}
+
+fn multiply(a: i32, b: i32) -> i32 {
+    return a * b;
+}
+
+class FunctionsDemo {
+    pub fn main() -> void {
+        Console.println("=== Example #6: Functions ===");
+        Console.println("");
+        
+        let result = add(5, 3);
+        Console.println("5 + 3 = " + result.to_string());
+        
+        let prod = multiply(4, 7);
+        Console.println("4 * 7 = " + prod.to_string());
+    }
+}

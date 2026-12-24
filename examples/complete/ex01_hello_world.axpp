@@ -1,0 +1,14 @@
+module ex01_hello_world;
+
+import std.console.Console;
+
+class Main {
+    pub fn main() -> void {
+        Console.println("===========================================");
+        Console.println("    Hello, Axiom++ World!");
+        Console.println("===========================================");
+        Console.println("");
+        Console.println("Welcome to Axiom++ programming language!");
+        Console.println("This is example #1: Hello World");
+    }
+}

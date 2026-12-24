@@ -1,0 +1,30 @@
+module ex12_option_result;
+
+import std.console.Console;
+
+fn divide(a: i32, b: i32) -> i32 {
+    if b == 0 {
+        return 0;
+    }
+    return a / b;
+}
+
+class OptionResultDemo {
+    pub fn main() -> void {
+        Console.println("=== Example #12: Option/Result ===");
+        Console.println("");
+        
+        let result = divide(10, 2);
+        Console.println("10 / 2 = " + result.to_string());
+        
+        let result2 = divide(10, 0);
+        Console.println("10 / 0 = " + result2.to_string());
+        
+        let opt = 5;
+        if opt > 0 {
+            Console.println("Value is positive");
+        } else {
+            Console.println("Value is None");
+        }
+    }
+}

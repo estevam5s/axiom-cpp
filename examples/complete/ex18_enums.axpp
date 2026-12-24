@@ -1,0 +1,33 @@
+module ex18_enums;
+
+import std.console.Console;
+
+enum Color {
+    Red,
+    Green,
+    Blue
+}
+
+class EnumsDemo {
+    pub fn main() -> void {
+        Console.println("=== Example #18: Enums ===");
+        Console.println("");
+        
+        let c = Color::Green;
+        
+        if c == Color::Red {
+            Console.println("Color is Red");
+        } else if c == Color::Green {
+            Console.println("Color is Green");
+        } else {
+            Console.println("Color is Blue");
+        }
+        
+        let status = 1;
+        if status == 0 {
+            Console.println("Status: Success");
+        } else {
+            Console.println("Status: Error");
+        }
+    }
+}

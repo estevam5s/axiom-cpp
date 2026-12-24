@@ -1,0 +1,434 @@
+module data_processor;
+
+import std.console.Console;
+
+interface Transform<T, U> {
+    fn transform(&self, item: T) -> U;
+}
+
+interface Predicate<T> {
+    fn test(&self, item: T) -> bool;
+}
+
+interface Aggregator<T, U> {
+    fn aggregate(&self, acc: U, item: T) -> U;
+}
+
+class DataPipeline<T> {
+    data: Vec<T>;
+    
+    pub fn new() -> Self {
+        Self { data: Vec::new() }
+    }
+    
+    pub fn from(data: Vec<T>) -> Self {
+        Self { data }
+    }
+    
+    @complexity(O(n))
+    pub fn filter<P>(&self, predicate: P) -> Self where P: Predicate<T> {
+        let mut result = Vec::new();
+        
+        for item in &self.data {
+            if predicate.test(item) {
+                result.push(item.clone());
+            }
+        }
+        
+        Self::from(result)
+    }
+    
+    @complexity(O(n))
+    pub fn map<U, F>(&self, transform: F) -> Vec<U> where F: Fn(T) -> U {
+        let mut result = Vec::with_capacity(self.data.len());
+        
+        for item in &self.data {
+            result.push(transform(item));
+        }
+        
+        result
+    }
+    
+    @complexity(O(n))
+    pub fn flat_map<U, F>(&self, transform: F) -> Vec<U> where F: Fn(T) -> Vec<U> {
+        let mut result = Vec::new();
+        
+        for item in &self.data {
+            let mapped = transform(item);
+            for inner_item in mapped {
+                result.push(inner_item);
+            }
+        }
+        
+        result
+    }
+    
+    @complexity(O(n))
+    pub fn fold<U, F>(&self, initial: U, aggregator: F) -> U where F: Fn(U, T) -> U {
+        let mut acc = initial;
+        
+        for item in &self.data {
+            acc = aggregator(acc, item);
+        }
+        
+        acc
+    }
+    
+    @complexity(O(n))
+    pub fn reduce<F>(&self, reducer: F) -> ?T where F: Fn(T, T) -> T {
+        if self.data.len() == 0 {
+            return None;
+        }
+        
+        let mut acc = &self.data[0];
+        
+        for i in 1..self.data.len() {
+            acc = reducer(acc, &self.data[i]);
+        }
+        
+        Some(acc.clone())
+    }
+    
+    @complexity(O(n))
+    pub fn collect(&self) -> Vec<T> {
+        self.data.clone()
+    }
+    
+    @complexity(O(1))
+    pub fn count(&self) -> usize {
+        self.data.len()
+    }
+    
+    @complexity(O(n))
+    pub fn any<P>(&self, predicate: P) -> bool where P: Predicate<T> {
+        for item in &self.data {
+            if predicate.test(item) {
+                return true;
+            }
+        }
+        false
+    }
+    
+    @complexity(O(n))
+    pub fn all<P>(&self, predicate: P) -> bool where P: Predicate<T> {
+        for item in &self.data {
+            if !predicate.test(item) {
+                return false;
+            }
+        }
+        true
+    }
+    
+    @complexity(O(n))
+    pub fn find<P>(&self, predicate: P) -> ?T where P: Predicate<T> {
+        for item in &self.data {
+            if predicate.test(item) {
+                return Some(item.clone());
+            }
+        }
+        None
+    }
+    
+    @complexity(O(n log n))
+    pub fn sorted<F>(&self, comparator: F) -> Self where F: Fn(&T, &T) -> i32 {
+        let mut sorted_data = self.data.clone();
+        
+        Self::quicksort(&mut sorted_data, comparator);
+        
+        Self::from(sorted_data)
+    }
+    
+    fn quicksort<F>(data: &mut Vec<T>, comparator: F) -> void where F: Fn(&T, &T) -> i32 {
+        if data.len() <= 1 {
+            return;
+        }
+        
+        let pivot = data.len() / 2;
+        let pivot_val = data[pivot].clone();
+        
+        let mut left = Vec::new();
+        let mut right = Vec::new();
+        
+        for i in 0..data.len() {
+            if i == pivot {
+                continue;
+            }
+            
+            let cmp = comparator(&data[i], &pivot_val);
+            if cmp < 0 {
+                left.push(data[i].clone());
+            } else {
+                right.push(data[i].clone());
+            }
+        }
+        
+        Self::quicksort(&mut left, comparator);
+        Self::quicksort(&mut right, comparator);
+        
+        let mut idx = 0;
+        for item in left {
+            data[idx] = item;
+            idx += 1;
+        }
+        data[idx] = pivot_val;
+        idx += 1;
+        for item in right {
+            data[idx] = item;
+            idx += 1;
+        }
+    }
+    
+    @complexity(O(n))
+    pub fn for_each<F>(&self, f: F) -> void where F: Fn(&T) -> void {
+        for item in &self.data {
+            f(item);
+        }
+    }
+}
+
+struct Person {
+    name: String;
+    age: u32;
+    city: String;
+    salary: f64
+}
+
+impl Person {
+    pub fn new(name: String, age: u32, city: String, salary: f64) -> Self {
+        Self { name, age, city, salary }
+    }
+    
+    pub fn clone(&self) -> Self {
+        Self {
+            name: self.name.clone(),
+            age: self.age,
+            city: self.city.clone(),
+            salary: self.salary
+        }
+    }
+}
+
+struct Product {
+    id: u64;
+    name: String;
+    category: String;
+    price: f64;
+    in_stock: bool
+}
+
+impl Product {
+    pub fn new(id: u64, name: String, category: String, price: f64, in_stock: bool) -> Self {
+        Self { id, name, category, price, in_stock }
+    }
+    
+    pub fn clone(&self) -> Self {
+        Self {
+            id: self.id,
+            name: self.name.clone(),
+            category: self.category.clone(),
+            price: self.price,
+            in_stock: self.in_stock
+        }
+    }
+}
+
+class AgeFilter implements Predicate<Person> {
+    min_age: u32;
+    max_age: u32;
+    
+    pub fn new(min_age: u32, max_age: u32) -> Self {
+        Self { min_age, max_age }
+    }
+    
+    pub override fn test(&self, person: Person) -> bool {
+        person.age >= self.min_age && person.age <= self.max_age
+    }
+}
+
+class SalaryTransform implements Transform<Person, f64> {
+    pub override fn transform(&self, person: Person) -> f64 {
+        person.salary
+    }
+}
+
+class SalaryAggregator implements Aggregator<Person, f64> {
+    pub override fn aggregate(&self, acc: f64, person: Person) -> f64 {
+        acc + person.salary
+    }
+}
+
+class SalaryAverageComputer {
+    total: f64;
+    count: u32;
+    
+    pub fn new() -> Self {
+        Self { total: 0.0, count: 0 }
+    }
+    
+    pub fn add(&mut self, salary: f64) -> void {
+        self.total += salary;
+        self.count += 1;
+    }
+    
+    pub fn average(&self) -> f64 {
+        if self.count == 0 {
+            return 0.0;
+        }
+        self.total / (self.count as f64)
+    }
+}
+
+class DataProcessorDemo {
+    pub fn run() -> void {
+        Console.println("===========================================");
+        Console.println("  Axiom++ Data Processor Demo v1.0");
+        Console.println("===========================================");
+        Console.println("");
+        
+        self.demo_people();
+        self.demo_products();
+        self.demo_functional_chains();
+    }
+    
+    fn demo_people(&self) -> void {
+        Console.println("--- People Data Processing ---");
+        
+        let people = vec![
+            Person::new("Alice".to_string(), 30, "NYC".to_string(), 75000.0),
+            Person::new("Bob".to_string(), 25, "LA".to_string(), 55000.0),
+            Person::new("Charlie".to_string(), 35, "NYC".to_string(), 90000.0),
+            Person::new("Diana".to_string(), 28, "Chicago".to_string(), 65000.0),
+            Person::new("Eve".to_string(), 42, "NYC".to_string(), 120000.0),
+            Person::new("Frank".to_string(), 31, "LA".to_string(), 70000.0),
+            Person::new("Grace".to_string(), 27, "Chicago".to_string(), 58000.0),
+        ];
+        
+        let pipeline = DataPipeline::from(people);
+        
+        let adults = pipeline.filter(AgeFilter::new(25, 40));
+        Console.println("People aged 25-40: " + adults.count().to_string());
+        
+        let names: Vec<String> = pipeline
+            .filter(AgeFilter::new(25, 35))
+            .map(|p: Person| p.name.clone());
+        
+        Console.println("Names of people aged 25-35:");
+        for name in names {
+            Console.println("  - " + &name);
+        }
+        
+        let total_salary = pipeline
+            .map(SalaryTransform::new())
+            .fold(0.0, |acc: f64, salary: f64| acc + salary);
+        Console.println("Total salary: $" + total_salary.to_string());
+        
+        let avg_salary = pipeline.fold(0.0, |acc: f64, p: Person| acc + p.salary) / pipeline.count() as f64;
+        Console.println("Average salary: $" + avg_salary.to_string());
+        
+        let highest_salary_person = pipeline.reduce(|a: &Person, b: &Person| {
+            if a.salary > b.salary { a } else { b }
+        });
+        
+        match highest_salary_person {
+            Some(person) => Console.println("Highest salary: " + &person.name + " ($" + person.salary.to_string() + ")"),
+            None => Console.println("No people found")
+        }
+        
+        Console.println("");
+    }
+    
+    fn demo_products(&self) -> void {
+        Console.println("--- Product Data Processing ---");
+        
+        let products = vec![
+            Product::new(1, "Laptop".to_string(), "Electronics".to_string(), 1299.99, true),
+            Product::new(2, "Phone".to_string(), "Electronics".to_string(), 899.99, true),
+            Product::new(3, "Tablet".to_string(), "Electronics".to_string(), 599.99, false),
+            Product::new(4, "Chair".to_string(), "Furniture".to_string(), 199.99, true),
+            Product::new(5, "Desk".to_string(), "Furniture".to_string(), 399.99, true),
+            Product::new(6, "Lamp".to_string(), "Furniture".to_string(), 49.99, false),
+            Product::new(7, "Headphones".to_string(), "Electronics".to_string(), 249.99, true),
+        ];
+        
+        let pipeline = DataPipeline::from(products);
+        
+        let in_stock = pipeline.filter(|p: Product| p.in_stock);
+        Console.println("Products in stock: " + in_stock.count().to_string());
+        
+        let electronics = pipeline.filter(|p: Product| p.category == "Electronics".to_string());
+        Console.println("Electronics: " + electronics.count().to_string());
+        
+        let affordable: Vec<String> = pipeline
+            .filter(|p: Product| p.price < 500.0)
+            .map(|p: Product| p.name.clone() + " ($" + p.price.to_string() + ")");
+        
+        Console.println("Products under $500:");
+        for item in affordable {
+            Console.println("  - " + &item);
+        }
+        
+        let total_value = pipeline
+            .filter(|p: Product| p.in_stock)
+            .map(|p: Product| p.price)
+            .fold(0.0, |acc: f64, price: f64| acc + price);
+        
+        Console.println("Total inventory value (in stock): $" + total_value.to_string());
+        
+        let by_category: Map<String, u32> = pipeline.fold(Map::new(), |acc: Map<String, u32>, p: Product| {
+            let count = acc.get(&p.category).unwrap_or(0);
+            acc.set(p.category, count + 1);
+            acc
+        });
+        
+        Console.println("Products by category:");
+        for (category, count) in by_category {
+            Console.println("  " + &category + ": " + count.to_string());
+        }
+        
+        Console.println("");
+    }
+    
+    fn demo_functional_chains(&self) -> void {
+        Console.println("--- Functional Programming Chains ---");
+        
+        let numbers = vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+        
+        let pipeline = DataPipeline::from(numbers);
+        
+        let result = pipeline
+            .filter(|x: i32| x % 2 == 0)
+            .map(|x: i32| x * x)
+            .fold(0, |acc: i32, x: i32| acc + x);
+        
+        Console.println("Sum of squares of even numbers (1-10): " + result.to_string());
+        Console.println("Expected: 2² + 4² + 6² + 8² + 10² = 4 + 16 + 36 + 64 + 100 = 220");
+        
+        let chained = DataPipeline::from(vec![1, 2, 3, 4, 5])
+            .map(|x: i32| x * 2)
+            .filter(|x: i32| x > 4)
+            .map(|x: i32| x + 1);
+        
+        Console.println("Chain result [1,2,3,4,5] -> *2 -> filter(>4) -> +1: " + chained.count().to_string() + " items");
+        
+        let nested = DataPipeline::from(vec![
+            vec![1, 2, 3],
+            vec![4, 5, 6],
+            vec![7, 8, 9]
+        ])
+        .flat_map(|inner: Vec<i32>| inner)
+        .filter(|x: i32| x % 2 == 1)
+        .fold(0, |acc: i32, x: i32| acc + x);
+        
+        Console.println("Sum of odd numbers from nested arrays: " + nested.to_string());
+        
+        Console.println("");
+        Console.println("===========================================");
+    }
+}
+
+class Main {
+    pub fn main() -> void {
+        let demo = DataProcessorDemo::new();
+        demo.run();
+    }
+}

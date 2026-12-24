@@ -1,0 +1,183 @@
+module test_types;
+
+import std.console.Console;
+
+interface TestCase {
+    fn run() -> bool;
+    fn name() -> String;
+}
+
+class IntTypesTest implements TestCase {
+    pub override fn name() -> String {
+        "Integer Types Test".to_string()
+    }
+    
+    pub override fn run() -> bool {
+        let i8_val: i8 = 127;
+        let i16_val: i16 = 32767;
+        let i32_val: i32 = 2147483647;
+        let i64_val: i64 = 9223372036854775807;
+        
+        let u8_val: u8 = 255;
+        let u16_val: u16 = 65535;
+        let u32_val: u32 = 4294967295;
+        let u64_val: u64 = 18446744073709551615;
+        
+        Console.println("  i8: " + i8_val.to_string());
+        Console.println("  i16: " + i16_val.to_string());
+        Console.println("  i32: " + i32_val.to_string());
+        Console.println("  i64: " + i64_val.to_string());
+        Console.println("  u8: " + u8_val.to_string());
+        Console.println("  u16: " + u16_val.to_string());
+        Console.println("  u32: " + u32_val.to_string());
+        Console.println("  u64: " + u64_val.to_string());
+        
+        true
+    }
+}
+
+class FloatTypesTest implements TestCase {
+    pub override fn name() -> String {
+        "Float Types Test".to_string()
+    }
+    
+    pub override fn run() -> bool {
+        let f32_val: f32 = 3.14159;
+        let f64_val: f64 = 3.141592653589793;
+        
+        Console.println("  f32: " + f32_val.to_string());
+        Console.println("  f64: " + f64_val.to_string());
+        
+        true
+    }
+}
+
+class BoolTest implements TestCase {
+    pub override fn name() -> String {
+        "Boolean Test".to_string()
+    }
+    
+    pub override fn run() -> bool {
+        let true_val: bool = true;
+        let false_val: bool = false;
+        
+        Console.println("  true: " + true_val.to_string());
+        Console.println("  false: " + false_val.to_string());
+        
+        true_val && !false_val
+    }
+}
+
+class StringTest implements TestCase {
+    pub override fn name() -> String {
+        "String Test".to_string()
+    }
+    
+    pub override fn run() -> bool {
+        let empty: String = "".to_string();
+        let hello: String = "Hello".to_string();
+        let world: String = "World".to_string();
+        let combined = hello + " " + &world;
+        
+        Console.println("  Empty: '" + &empty + "'");
+        Console.println("  Combined: '" + &combined + "'");
+        Console.println("  Length: " + combined.len().to_string());
+        
+        combined == "Hello World"
+    }
+}
+
+class ArrayTest implements TestCase {
+    pub override fn name() -> String {
+        "Array Test".to_string()
+    }
+    
+    pub override fn run() -> bool {
+        let arr: [i32; 5] = [1, 2, 3, 4, 5];
+        
+        Console.println("  Array length: " + arr.len().to_string());
+        
+        let sum = arr[0] + arr[1] + arr[2] + arr[3] + arr[4];
+        Console.println("  Sum: " + sum.to_string());
+        
+        sum == 15
+    }
+}
+
+class TupleTest implements TestCase {
+    pub override fn name() -> String {
+        "Tuple Test".to_string()
+    }
+    
+    pub override fn run() -> bool {
+        let point: (f64, f64) = (10.5, 20.5);
+        let (x, y) = point;
+        
+        Console.println("  Point: (" + x.to_string() + ", " + y.to_string() + ")");
+        
+        x == 10.5 && y == 20.5
+    }
+}
+
+class TestSuite {
+    tests: Vec<TestCase>;
+    
+    pub fn new() -> Self {
+        Self { tests: Vec::new() }
+    }
+    
+    pub fn add(&mut self, test: TestCase) -> void {
+        self.tests.push(test);
+    }
+    
+    pub fn run_all(&self) -> (u32, u32) {
+        let mut passed: u32 = 0;
+        let mut failed: u32 = 0;
+        
+        Console.println("===========================================");
+        Console.println("       Axiom++ Type System Tests");
+        Console.println("===========================================");
+        Console.println("");
+        
+        for test in &self.tests {
+            Console.println("Running: " + test.name());
+            let result = test.run();
+            
+            if result {
+                Console.println("  ✓ PASSED");
+                passed += 1;
+            } else {
+                Console.println("  ✗ FAILED");
+                failed += 1;
+            }
+            Console.println("");
+        }
+        
+        Console.println("===========================================");
+        Console.println("Results: " + passed.to_string() + " passed, " + failed.to_string() + " failed");
+        Console.println("===========================================");
+        
+        (passed, failed)
+    }
+}
+
+class Main {
+    pub fn main() -> void {
+        let mut suite = TestSuite::new();
+        
+        suite.add(IntTypesTest::new());
+        suite.add(FloatTypesTest::new());
+        suite.add(BoolTest::new());
+        suite.add(StringTest::new());
+        suite.add(ArrayTest::new());
+        suite.add(TupleTest::new());
+        
+        let (passed, failed) = suite.run_all();
+        
+        if failed > 0 {
+            Console.println("TEST SUITE FAILED!");
+        } else {
+            Console.println("ALL TESTS PASSED!");
+        }
+    }
+}

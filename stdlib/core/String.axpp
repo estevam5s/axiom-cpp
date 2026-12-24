@@ -1,0 +1,374 @@
+module std;
+
+pub class String {
+    data: [u8];
+    length: usize;
+    
+    pub fn new() -> Self {
+        Self { data: [], length: 0 }
+    }
+    
+    pub fn from(str: &str) -> Self {
+        Self { 
+            data: str.as_bytes().to_vec(), 
+            length: str.len() 
+        }
+    }
+    
+    pub fn len(&self) -> usize {
+        self.length
+    }
+    
+    pub fn is_empty(&self) -> bool {
+        self.length == 0
+    }
+    
+    pub fn at(&self, index: usize) -> ?u8 {
+        if index < self.length {
+            Some(self.data[index])
+        } else {
+            None
+        }
+    }
+    
+    pub fn concat(&self, other: &String) -> String {
+        let mut result = String::with_capacity(self.length + other.length);
+        // Copy data
+        for i in 0..self.length {
+            result.data.push(self.data[i]);
+        }
+        for i in 0..other.length {
+            result.data.push(other.data[i]);
+        }
+        result.length = self.length + other.length;
+        result
+    }
+    
+    pub fn append(&mut self, other: &String) -> void {
+        for i in 0..other.length {
+            self.data.push(other.data[i]);
+        }
+        self.length += other.length;
+    }
+    
+    pub fn slice(&self, start: usize, end: usize) -> String {
+        let mut result = String::with_capacity(end - start);
+        for i in start..end {
+            result.data.push(self.data[i]);
+        }
+        result.length = end - start;
+        result
+    }
+    
+    pub fn find(&self, substr: &String) -> ?usize {
+        for i in 0..(self.length - substr.length + 1) {
+            let mut found = true;
+            for j in 0..substr.length {
+                if self.data[i + j] != substr.data[j] {
+                    found = false;
+                    break;
+                }
+            }
+            if found {
+                return Some(i);
+            }
+        }
+        None
+    }
+    
+    pub fn split(&self, delimiter: u8) -> Vec<String> {
+        let mut results = Vec::new();
+        let mut current = String::new();
+        
+        for i in 0..self.length {
+            if self.data[i] == delimiter {
+                results.push(current);
+                current = String::new();
+            } else {
+                current.data.push(self.data[i]);
+                current.length += 1;
+            }
+        }
+        
+        results.push(current);
+        results
+    }
+    
+    pub fn replace(&self, old: &String, new: &String) -> String {
+        let mut result = String::new();
+        let mut i = 0;
+        
+        while i < self.length {
+            let mut match_found = true;
+            for j in 0..old.length {
+                if i + j >= self.length || self.data[i + j] != old.data[j] {
+                    match_found = false;
+                    break;
+                }
+            }
+            
+            if match_found {
+                for j in 0..new.length {
+                    result.data.push(new.data[j]);
+                    result.length += 1;
+                }
+                i += old.length;
+            } else {
+                result.data.push(self.data[i]);
+                result.length += 1;
+                i += 1;
+            }
+        }
+        
+        result
+    }
+    
+    pub fn to_uppercase(&self) -> String {
+        let mut result = String::with_capacity(self.length);
+        for i in 0..self.length {
+            let ch = self.data[i];
+            if ch >= 'a' as u8 && ch <= 'z' as u8 {
+                result.data.push(ch - 32);
+            } else {
+                result.data.push(ch);
+            }
+            result.length += 1;
+        }
+        result
+    }
+    
+    pub fn to_lowercase(&self) -> String {
+        let mut result = String::with_capacity(self.length);
+        for i in 0..self.length {
+            let ch = self.data[i];
+            if ch >= 'A' as u8 && ch <= 'Z' as u8 {
+                result.data.push(ch + 32);
+            } else {
+                result.data.push(ch);
+            }
+            result.length += 1;
+        }
+        result
+    }
+    
+    pub fn trim(&self) -> String {
+        let mut start = 0;
+        let mut end = self.length;
+        
+        while start < self.length && self.data[start] == ' ' as u8 {
+            start += 1;
+        }
+        
+        while end > start && self.data[end - 1] == ' ' as u8 {
+            end -= 1;
+        }
+        
+        self.slice(start, end)
+    }
+    
+    pub fn chars(&self) -> CharsIterator {
+        CharsIterator { string: self, index: 0 }
+    }
+    
+    pub fn bytes(&self) -> BytesIterator {
+        BytesIterator { string: self, index: 0 }
+    }
+}
+
+pub class CharsIterator {
+    string: &String;
+    index: usize;
+    
+    pub fn next(&mut self) -> ?char {
+        if self.index < self.string.length {
+            let ch = self.string.data[self.index];
+            self.index += 1;
+            Some(ch as char)
+        } else {
+            None
+        }
+    }
+}
+
+pub class BytesIterator {
+    string: &String;
+    index: usize;
+    
+    pub fn next(&mut self) -> ?u8 {
+        if self.index < self.string.length {
+            let b = self.string.data[self.index];
+            self.index += 1;
+            Some(b)
+        } else {
+            None
+        }
+    }
+}
+
+pub module console {
+    pub class Console {
+        pub static fn print(message: &str) -> void {
+            // Native call
+        }
+        
+        pub static fn println(message: &str) -> void {
+            // Native call
+        }
+        
+        pub static fn print_format(format: &str, args: [...]) -> void {
+            // Native call
+        }
+        
+        pub static fn read_line() -> ?String {
+            // Native call
+            None
+        }
+        
+        pub static fn clear() -> void {
+            // Native call
+        }
+    }
+}
+
+pub module option {
+    pub class Option<T> {
+        value: ?T;
+        
+        pub fn some(value: T) -> Self {
+            Self { value: Some(value) }
+        }
+        
+        pub fn none() -> Self {
+            Self { value: None }
+        }
+        
+        pub fn is_some(&self) -> bool {
+            self.value.is_some()
+        }
+        
+        pub fn is_none(&self) -> bool {
+            self.value.is_none()
+        }
+        
+        pub fn unwrap(&self) -> T {
+            match self.value {
+                Some(v) => v,
+                None => panic("Option.unwrap() on None")
+            }
+        }
+        
+        pub fn unwrap_or(&self, default: T) -> T {
+            match self.value {
+                Some(v) => v,
+                None => default
+            }
+        }
+        
+        pub fn unwrap_or_else(&self, f: Fn() -> T) -> T {
+            match self.value {
+                Some(v) => v,
+                None => f()
+            }
+        }
+        
+        pub fn map<U>(&self, f: Fn(T) -> U) -> ?U {
+            match self.value {
+                Some(v) => Some(f(v)),
+                None => None
+            }
+        }
+        
+        pub fn and<U>(&self, optb: ?U) -> ?U {
+            match self.value {
+                Some(_) => optb,
+                None => None
+            }
+        }
+        
+        pub fn or(&self, optb: ?T) -> ?T {
+            match self.value {
+                Some(_) => self.value,
+                None => optb
+            }
+        }
+        
+        pub fn contains(&self, value: &T) -> bool {
+            match self.value {
+                Some(v) => v == *value,
+                None => false
+            }
+        }
+    }
+}
+
+pub module result {
+    pub class Result<T, E> {
+        value: ?T;
+        error: ?E;
+        
+        pub fn ok(value: T) -> Self {
+            Self { value: Some(value), error: None }
+        }
+        
+        pub fn err(error: E) -> Self {
+            Self { value: None, error: Some(error) }
+        }
+        
+        pub fn is_ok(&self) -> bool {
+            self.value.is_some()
+        }
+        
+        pub fn is_err(&self) -> bool {
+            self.error.is_some()
+        }
+        
+        pub fn unwrap(&self) -> T {
+            match self.value {
+                Some(v) => v,
+                None => panic("Result.unwrap() on Err: {:?}", self.error)
+            }
+        }
+        
+        pub fn unwrap_err(&self) -> E {
+            match self.error {
+                Some(e) => e,
+                None => panic("Result.unwrap_err() on Ok")
+            }
+        }
+        
+        pub fn unwrap_or(&self, default: T) -> T {
+            match self.value {
+                Some(v) => v,
+                None => default
+            }
+        }
+        
+        pub fn map<U>(&self, f: Fn(T) -> U) -> Result<U, E> {
+            match self.value {
+                Some(v) => Result::ok(f(v)),
+                None => Result::err(self.error.unwrap())
+            }
+        }
+        
+        pub fn map_err<F>(&self, f: Fn(E) -> F) -> Result<T, F> {
+            match self.value {
+                Some(v) => Result::ok(v),
+                None => Result::err(f(self.error.unwrap()))
+            }
+        }
+        
+        pub fn and<U>(&self, resb: Result<U, E>) -> Result<U, E> {
+            match self.value {
+                Some(_) => resb,
+                None => Result::err(self.error.unwrap())
+            }
+        }
+        
+        pub fn or<F>(&self, resb: Result<T, F>) -> Result<T, F> {
+            match self.value {
+                Some(v) => Result::ok(v),
+                None => resb
+            }
+        }
+    }
+}

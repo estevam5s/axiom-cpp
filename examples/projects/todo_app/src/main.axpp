@@ -1,0 +1,274 @@
+module todo_app;
+
+import std.console.Console;
+import std.io.File;
+
+interface TaskRepository {
+    fn find_all() -> Vec<Task>;
+    fn find_by_id(id: u64) -> ?Task;
+    fn save(task: Task) -> void;
+    fn delete(id: u64) -> void;
+    fn update(task: Task) -> void;
+}
+
+class Task {
+    id: u64;
+    title: String;
+    description: String;
+    completed: bool;
+    priority: Priority;
+    created_at: String;
+    due_date: ?String;
+    
+    pub fn new(id: u64, title: String, description: String, priority: Priority) -> Self
+        requires title.len() > 0
+    {
+        Self {
+            id,
+            title,
+            description,
+            completed: false,
+            priority,
+            created_at: "2026-02-18".to_string(),
+            due_date: None
+        }
+    }
+    
+    pub fn complete(&mut self) -> void {
+        self.completed = true;
+    }
+    
+    pub fn uncomplete(&mut self) -> void {
+        self.completed = false;
+    }
+    
+    pub fn is_completed(&self) -> bool {
+        self.completed
+    }
+    
+    pub fn set_due_date(&mut self, date: String) -> void {
+        self.due_date = Some(date);
+    }
+    
+    pub fn to_string(&self) -> String {
+        let status = if self.completed { "[x]" } else { "[ ]" };
+        let priority_str = match self.priority {
+            Priority::High => "!",
+            Priority::Medium => "!!",
+            Priority::Low => ""
+        };
+        
+        status.to_string() + " " + priority_str + " " + &self.title
+    }
+}
+
+enum Priority {
+    Low,
+    Medium,
+    High
+}
+
+class InMemoryTaskRepository implements TaskRepository {
+    tasks: Map<u64, Task>;
+    next_id: u64;
+    
+    pub fn new() -> Self {
+        Self {
+            tasks: Map::new(),
+            next_id: 1
+        }
+    }
+    
+    pub fn find_all(&self) -> Vec<Task> {
+        let mut result = Vec::new();
+        for task in self.tasks.values() {
+            result.push(task);
+        }
+        result
+    }
+    
+    pub fn find_by_id(&self, id: u64) -> ?Task {
+        self.tasks.get(&id)
+    }
+    
+    pub fn save(&mut self, task: Task) -> void {
+        let mut new_task = task;
+        if new_task.id == 0 {
+            new_task.id = self.next_id;
+            self.next_id += 1;
+        }
+        self.tasks.set(new_task.id, new_task);
+    }
+    
+    pub fn delete(&mut self, id: u64) -> void {
+        self.tasks.delete(&id);
+    }
+    
+    pub fn update(&mut self, task: Task) -> void {
+        if self.tasks.contains(&task.id) {
+            self.tasks.set(task.id, task);
+        }
+    }
+}
+
+class TodoService {
+    repository: &TaskRepository;
+    
+    pub fn new(repository: &TaskRepository) -> Self {
+        Self { repository }
+    }
+    
+    pub fn add_task(&self, title: String, description: String, priority: Priority) -> Task {
+        let task = Task::new(0, title, description, priority);
+        self.repository.save(task);
+        task
+    }
+    
+    pub fn complete_task(&self, id: u64) -> Result<void, String> {
+        match self.repository.find_by_id(id) {
+            Some(mut task) => {
+                task.complete();
+                self.repository.update(task);
+                Ok(())
+            },
+            None => Err("Task not found".to_string())
+        }
+    }
+    
+    pub fn uncomplete_task(&self, id: u64) -> Result<void, String> {
+        match self.repository.find_by_id(id) {
+            Some(mut task) => {
+                task.uncomplete();
+                self.repository.update(task);
+                Ok(())
+            },
+            None => Err("Task not found".to_string())
+        }
+    }
+    
+    pub fn delete_task(&self, id: u64) -> Result<void, String> {
+        if self.repository.find_by_id(id).is_some() {
+            self.repository.delete(id);
+            Ok(())
+        } else {
+            Err("Task not found".to_string())
+        }
+    }
+    
+    pub fn list_all(&self) -> Vec<Task> {
+        self.repository.find_all()
+    }
+    
+    pub fn list_pending(&self) -> Vec<Task> {
+        self.repository.find_all()
+            .into_iter()
+            .filter(|t| !t.is_completed())
+            .collect()
+    }
+    
+    pub fn list_completed(&self) -> Vec<Task> {
+        self.repository.find_all()
+            .into_iter()
+            .filter(|t| t.is_completed())
+            .collect()
+    }
+}
+
+class CLI {
+    service: TodoService;
+    
+    pub fn new(service: TodoService) -> Self {
+        Self { service }
+    }
+    
+    pub fn run(&mut self) -> void {
+        self.print_banner();
+        self.run_demo();
+    }
+    
+    fn print_banner(&self) -> void {
+        Console.println("===========================================");
+        Console.println("       Axiom++ Todo App v1.0");
+        Console.println("===========================================");
+        Console.println("");
+    }
+    
+    fn run_demo(&mut self) -> void {
+        Console.println("--- Adding Tasks ---");
+        
+        let task1 = self.service.add_task(
+            "Learn Axiom++".to_string(),
+            "Study the language features".to_string(),
+            Priority::High
+        );
+        Console.println("Added: " + task1.to_string());
+        
+        let task2 = self.service.add_task(
+            "Build a project".to_string(),
+            "Create something with Axiom++".to_string(),
+            Priority::Medium
+        );
+        Console.println("Added: " + task2.to_string());
+        
+        let task3 = self.service.add_task(
+            "Read documentation".to_string(),
+            "Check the language docs".to_string(),
+            Priority::Low
+        );
+        Console.println("Added: " + task3.to_string());
+        
+        Console.println("");
+        Console.println("--- All Tasks ---");
+        let all = self.service.list_all();
+        for task in all {
+            Console.println(task.to_string());
+        }
+        
+        Console.println("");
+        Console.println("--- Completing Task 1 ---");
+        match self.service.complete_task(1) {
+            Ok(_) => Console.println("Task completed!"),
+            Err(e) => Console.println("Error: " + e)
+        }
+        
+        Console.println("");
+        Console.println("--- Pending Tasks ---");
+        let pending = self.service.list_pending();
+        for task in pending {
+            Console.println(task.to_string());
+        }
+        
+        Console.println("");
+        Console.println("--- Completed Tasks ---");
+        let completed = self.service.list_completed();
+        for task in completed {
+            Console.println(task.to_string());
+        }
+        
+        Console.println("");
+        Console.println("--- Deleting Task 3 ---");
+        match self.service.delete_task(3) {
+            Ok(_) => Console.println("Task deleted!"),
+            Err(e) => Console.println("Error: " + e)
+        }
+        
+        Console.println("");
+        Console.println("--- Final Task List ---");
+        let final_list = self.service.list_all();
+        for task in final_list {
+            Console.println(task.to_string());
+        }
+        
+        Console.println("");
+        Console.println("===========================================");
+    }
+}
+
+class Main {
+    pub fn main() -> void {
+        let repository = InMemoryTaskRepository::new();
+        let service = TodoService::new(&repository);
+        let mut cli = CLI::new(service);
+        cli.run();
+    }
+}

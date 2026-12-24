@@ -1,0 +1,233 @@
+module di;
+
+import std.console.Console;
+
+interface Logger {
+    fn log(level: LogLevel, message: String) -> void;
+    fn debug(message: String) -> void;
+    fn info(message: String) -> void;
+    fn warn(message: String) -> void;
+    fn error(message: String) -> void;
+}
+
+enum LogLevel {
+    Debug,
+    Info,
+    Warning,
+    Error
+}
+
+class ConsoleLogger implements Logger {
+    pub fn new() -> Self {
+        Self {}
+    }
+    
+    pub fn log(level: LogLevel, message: String) -> void {
+        let prefix = match level {
+            LogLevel::Debug => "[DEBUG]",
+            LogLevel::Info => "[INFO]",
+            LogLevel::Warning => "[WARN]",
+            LogLevel::Error => "[ERROR]"
+        };
+        Console.println(prefix + " " + message);
+    }
+    
+    pub fn debug(message: String) -> void {
+        self.log(LogLevel::Debug, message);
+    }
+    
+    pub fn info(message: String) -> void {
+        self.log(LogLevel::Info, message);
+    }
+    
+    pub fn warn(message: String) -> void {
+        self.log(LogLevel::Warning, message);
+    }
+    
+    pub fn error(message: String) -> void {
+        self.log(LogLevel::Error, message);
+    }
+}
+
+interface Cache<T> {
+    fn get(key: &str) -> ?T;
+    fn set(key: &str, value: T) -> void;
+    fn delete(key: &str) -> void;
+    fn contains(key: &str) -> bool;
+    fn clear() -> void;
+}
+
+class InMemoryCache<T> implements Cache<T> {
+    store: Map<String, T>;
+    
+    pub fn new() -> Self {
+        Self { store: Map::new() }
+    }
+    
+    pub fn get(&self, key: &str) -> ?T {
+        self.store.get(key)
+    }
+    
+    pub fn set(&mut self, key: &str, value: T) -> void {
+        self.store.set(key.to_string(), value);
+    }
+    
+    pub fn delete(&mut self, key: &str) -> void {
+        self.store.delete(key);
+    }
+    
+    pub fn contains(&self, key: &str) -> bool {
+        self.store.contains(key)
+    }
+    
+    pub fn clear(&mut self) -> void {
+        self.store.clear();
+    }
+}
+
+interface UserRepository {
+    fn find_by_id(id: u64) -> ?User;
+    fn find_by_email(email: &str) -> ?User;
+    fn save(user: &User) -> void;
+    fn delete(id: u64) -> void;
+}
+
+class User {
+    id: u64;
+    name: String;
+    email: String;
+    
+    pub fn new(id: u64, name: String, email: String) -> Self
+        requires name.len() > 0
+        requires email.contains("@")
+    {
+        Self { id, name, email }
+    }
+    
+    pub fn to_string() -> String {
+        "User(id: " + self.id.to_string() + 
+        ", name: " + self.name + 
+        ", email: " + self.email + ")"
+    }
+}
+
+class DatabaseUserRepository implements UserRepository {
+    @inject
+    logger: &Logger;
+    
+    @inject
+    cache: &Cache<User>;
+    
+    pub fn new(@inject logger: &Logger, @inject cache: &Cache<User>) -> Self {
+        Self { logger, cache }
+    }
+    
+    pub fn find_by_id(id: u64) -> ?User {
+        self.logger.debug("Looking up user with id: " + id.to_string());
+        
+        if let Some(user) = self.cache.get(&id.to_string()) {
+            self.logger.debug("Found in cache");
+            return Some(user);
+        }
+        
+        // In real implementation, this would query a database
+        let user = User::new(id, "User " + id.to_string(), "user" + id.to_string() + "@example.com");
+        self.cache.set(&id.to_string(), user);
+        
+        Some(user)
+    }
+    
+    pub fn find_by_email(email: &str) -> ?User {
+        self.logger.debug("Looking up user with email: " + email.to_string());
+        None
+    }
+    
+    pub fn save(user: &User) -> void {
+        self.logger.info("Saving user: " + user.to_string());
+        self.cache.set(&user.id.to_string(), user);
+    }
+    
+    pub fn delete(id: u64) -> void {
+        self.logger.info("Deleting user with id: " + id.to_string());
+        self.cache.delete(&id.to_string());
+    }
+}
+
+class DIContainer {
+    bindings: Map<Type, Binding>;
+    
+    pub fn new() -> Self {
+        Self { bindings: Map::new() }
+    }
+    
+    pub fn bind<T>() -> BindingBuilder<T> {
+        BindingBuilder { container: self }
+    }
+    
+    pub fn resolve<T>() -> T {
+        // Implementation would create instance with injected dependencies
+        // This is a placeholder
+        panic("DI not fully implemented")
+    }
+    
+    pub fn register<T>(provider: Fn() -> T) -> void {
+        // Register provider
+    }
+}
+
+class Binding<T> {
+    provider: ?Box<Fn() -> T>;
+    instance: ?T;
+    scope: BindingScope;
+    
+    pub fn to(provider: Fn() -> T) -> void {
+        self.provider = Some(Box::new(provider));
+    }
+    
+    pub fn to_instance(instance: T) -> void {
+        self.instance = Some(instance);
+    }
+}
+
+class BindingBuilder<T> {
+    container: &DIContainer;
+    
+    pub fn to<Impl>() -> void {
+        // Register binding
+    }
+    
+    pub fn to_instance(instance: T) -> void {
+        // Register singleton instance
+    }
+}
+
+enum BindingScope {
+    Transient,
+    Singleton,
+    Scoped
+}
+
+class DIDemo {
+    pub fn main() -> void {
+        let logger = ConsoleLogger::new();
+        let cache = InMemoryCache::<User>::new();
+        
+        let container = DIContainer::new();
+        
+        Console.println("=== Dependency Injection Demo ===");
+        
+        let user = User::new(
+            1,
+            "John Doe".to_string(),
+            "john@example.com".to_string()
+        );
+        
+        Console.println("Created user: " + user.to_string());
+        
+        cache.set("1", user);
+        
+        if let Some(cached_user) = cache.get("1") {
+            Console.println("Retrieved from cache: " + cached_user.to_string());
+        }
+    }
+}

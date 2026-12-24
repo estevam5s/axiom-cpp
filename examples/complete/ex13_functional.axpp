@@ -1,0 +1,33 @@
+module ex13_functional;
+
+import std.console.Console;
+
+fn square(x: i32) -> i32 {
+    return x * x;
+}
+
+fn is_even(x: i32) -> bool {
+    return x % 2 == 0;
+}
+
+class FunctionalDemo {
+    pub fn main() -> void {
+        Console.println("=== Example #13: Functional ===");
+        Console.println("");
+        
+        let nums = 5;
+        let result = square(nums);
+        Console.println("Square of " + nums.to_string() + " = " + result.to_string());
+        
+        if is_even(result) {
+            Console.println("Result is even");
+        } else {
+            Console.println("Result is odd");
+        }
+        
+        let x = 10;
+        if x > 0 and x < 100 {
+            Console.println("x is between 0 and 100");
+        }
+    }
+}

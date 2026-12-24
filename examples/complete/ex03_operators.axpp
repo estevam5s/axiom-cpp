@@ -1,0 +1,40 @@
+module ex03_operators;
+
+import std.console.Console;
+
+class OperatorsDemo {
+    pub fn main() -> void {
+        Console.println("=== Example #3: Operators ===");
+        Console.println("");
+        
+        let a = 10;
+        let b = 3;
+        
+        Console.println("a = " + a.to_string() + ", b = " + b.to_string());
+        Console.println("");
+        
+        Console.println("Arithmetic:");
+        Console.println("  a + b = " + (a + b).to_string());
+        Console.println("  a - b = " + (a - b).to_string());
+        Console.println("  a * b = " + (a * b).to_string());
+        Console.println("  a / b = " + (a / b).to_string());
+        Console.println("  a % b = " + (a % b).to_string());
+        Console.println("  a ^ b = " + (a ^ b).to_string());
+        
+        Console.println("");
+        Console.println("Relational:");
+        Console.println("  a == b: " + (a == b).to_string());
+        Console.println("  a != b: " + (a != b).to_string());
+        Console.println("  a < b: " + (a < b).to_string());
+        Console.println("  a > b: " + (a > b).to_string());
+        
+        Console.println("");
+        Console.println("Logical:");
+        let x = true;
+        let y = false;
+        Console.println("  x = true, y = false");
+        Console.println("  x and y: " + (x and y).to_string());
+        Console.println("  x or y: " + (x or y).to_string());
+        Console.println("  not x: " + (not x).to_string());
+    }
+}

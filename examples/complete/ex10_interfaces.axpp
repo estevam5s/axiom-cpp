@@ -1,0 +1,34 @@
+module ex10_interfaces;
+
+import std.console.Console;
+
+class Rectangle {
+    width: f64;
+    height: f64;
+}
+
+class Circle {
+    radius: f64;
+}
+
+class InterfacesDemo {
+    pub fn main() -> void {
+        Console.println("=== Example #10: Interfaces ===");
+        Console.println("");
+        
+        let mut rect = Rectangle {};
+        rect.width = 10.0;
+        rect.height = 5.0;
+        
+        Console.println("Rectangle: width=" + rect.width.to_string() + ", height=" + rect.height.to_string());
+        
+        let area = rect.width * rect.height;
+        Console.println("Area: " + area.to_string());
+        
+        let mut circle = Circle {};
+        circle.radius = 3.0;
+        
+        let circle_area = 3.14159 * circle.radius * circle.radius;
+        Console.println("Circle area: " + circle_area.to_string());
+    }
+}

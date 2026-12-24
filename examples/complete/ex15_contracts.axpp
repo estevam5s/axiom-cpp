@@ -1,0 +1,29 @@
+module ex15_contracts;
+
+import std.console.Console;
+
+class BankAccount {
+    balance: i32;
+}
+
+class ContractsDemo {
+    pub fn main() -> void {
+        Console.println("=== Example #15: Contracts ===");
+        Console.println("");
+        
+        let mut account = BankAccount {};
+        account.balance = 1000;
+        
+        Console.println("Initial balance: " + account.balance.to_string());
+        
+        account.balance = account.balance + 500;
+        Console.println("After deposit: " + account.balance.to_string());
+        
+        account.balance = account.balance - 200;
+        Console.println("After withdrawal: " + account.balance.to_string());
+        
+        if account.balance >= 0 {
+            Console.println("Account is valid");
+        }
+    }
+}

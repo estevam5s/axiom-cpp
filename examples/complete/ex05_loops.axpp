@@ -1,0 +1,37 @@
+module ex05_loops;
+
+import std.console.Console;
+
+class LoopsDemo {
+    pub fn main() -> void {
+        Console.println("=== Example #5: Loops ===");
+        Console.println("");
+        
+        Console.println("For loop (0..5):");
+        for i in 0..5 {
+            Console.println("  i = " + i.to_string());
+        }
+        
+        Console.println("");
+        Console.println("For loop (1..=5):");
+        for i in 1..=5 {
+            Console.println("  i = " + i.to_string());
+        }
+        
+        Console.println("");
+        Console.println("While loop:");
+        let mut count = 0;
+        while count < 3 {
+            Console.println("  count = " + count.to_string());
+            count += 1;
+        }
+        
+        Console.println("");
+        Console.println("Do-while loop:");
+        let mut num = 0;
+        do {
+            Console.println("  num = " + num.to_string());
+            num += 1;
+        } while num < 3;
+    }
+}

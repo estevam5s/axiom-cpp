@@ -1,0 +1,28 @@
+module ex08_classes;
+
+import std.console.Console;
+
+class Person {
+    name: String;
+    age: i32;
+}
+
+class ClassesDemo {
+    pub fn main() -> void {
+        Console.println("=== Example #8: Classes ===");
+        Console.println("");
+        
+        let mut p = Person {};
+        
+        Console.println("Created person");
+        Console.println("Age: " + p.age.to_string());
+        
+        p.age = 30;
+        
+        Console.println("Updated Age: " + p.age.to_string());
+        
+        let mut p2 = Person {};
+        p2.age = 25;
+        Console.println("Person2 age: " + p2.age.to_string());
+    }
+}

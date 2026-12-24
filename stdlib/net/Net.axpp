@@ -1,0 +1,424 @@
+module std.net;
+
+pub enum Protocol {
+    Tcp,
+    Udp
+}
+
+pub enum IpVersion {
+    IPv4,
+    IPv6
+}
+
+pub class SocketAddress {
+    ip: String;
+    port: u16;
+    
+    pub fn new(ip: String, port: u16) -> Self {
+        Self { ip, port }
+    }
+    
+    pub fn localhost(port: u16) -> Self {
+        Self { ip: "127.0.0.1".to_string(), port }
+    }
+    
+    pub fn any(port: u16) -> Self {
+        Self { ip: "0.0.0.0".to_string(), port }
+    }
+    
+    pub fn ip(&self) -> &String { &self.ip }
+    pub fn port(&self) -> u16 { self.port }
+    
+    pub fn to_string(&self) -> String {
+        self.ip + ":" + self.port.to_string()
+    }
+}
+
+pub class TcpListener {
+    address: SocketAddress;
+    is_bound: bool;
+    is_listening: bool;
+    
+    pub fn bind(addr: SocketAddress) -> Result<Self, NetError> {
+        if addr.port() == 0 {
+            return Err(NetError::InvalidAddress);
+        }
+        Ok(Self {
+            address: addr,
+            is_bound: true,
+            is_listening: false
+        })
+    }
+    
+    pub fn listen(&mut self) -> Result<void, NetError>
+        requires self.is_bound
+    {
+        self.is_listening = true;
+        Ok(())
+    }
+    
+    pub fn accept(&mut self) -> Result<TcpStream, NetError>
+        requires self.is_listening
+    {
+        Ok(TcpStream::connect(self.address.clone()).unwrap())
+    }
+    
+    pub fn local_addr(&self) -> SocketAddress {
+        self.address.clone()
+    }
+    
+    pub fn set_nonblocking(&self, nonblocking: bool) -> Result<void, NetError> {
+        Ok(())
+    }
+}
+
+pub class TcpStream {
+    remote_addr: SocketAddress;
+    is_connected: bool;
+    read_buffer: Vec<u8>;
+    
+    pub fn connect(addr: SocketAddress) -> Result<Self, NetError> {
+        Ok(Self {
+            remote_addr: addr,
+            is_connected: true,
+            read_buffer: Vec::new()
+        })
+    }
+    
+    pub fn connect_timeout(addr: SocketAddress, timeout: Duration) -> Result<Self, NetError> {
+        Self::connect(addr)
+    }
+    
+    pub fn write(&mut self, data: &[u8]) -> Result<usize, NetError>
+        requires self.is_connected
+    {
+        Ok(data.len())
+    }
+    
+    pub fn read(&mut self, buffer: &mut [u8]) -> Result<usize, NetError>
+        requires self.is_connected
+    {
+        Ok(0)
+    }
+    
+    pub fn read_to_end(&mut self) -> Result<Vec<u8>, NetError> {
+        Ok(self.read_buffer.clone())
+    }
+    
+    pub fn flush(&mut self) -> Result<void, NetError> {
+        Ok(())
+    }
+    
+    pub fn peer_addr(&self) -> SocketAddress {
+        self.remote_addr.clone()
+    }
+    
+    pub fn local_addr(&self) -> SocketAddress {
+        SocketAddress::localhost(0)
+    }
+    
+    pub fn is_connected(&self) -> bool {
+        self.is_connected
+    }
+    
+    pub fn set_nodelay(&self, nodelay: bool) -> Result<void, NetError> {
+        Ok(())
+    }
+    
+    pub fn set_keepalive(&self, keepalive: bool) -> Result<void, NetError> {
+        Ok(())
+    }
+    
+    pub fn close(&mut self) -> void {
+        self.is_connected = false;
+    }
+}
+
+pub class TcpReader {
+    stream: &TcpStream;
+    
+    pub fn new(stream: &TcpStream) -> Self {
+        Self { stream }
+    }
+    
+    pub fn read_exact(&mut self, size: usize) -> Result<Vec<u8>, NetError> {
+        let mut buffer = Vec::with_capacity(size);
+        let mut remaining = size;
+        
+        while remaining > 0 {
+            let mut temp = [0u8; 1024];
+            let read = self.stream.read(&mut temp).unwrap_or(0);
+            if read == 0 {
+                break;
+            }
+            for i in 0..read {
+                buffer.push(temp[i]);
+            }
+            remaining -= read;
+        }
+        
+        Ok(buffer)
+    }
+    
+    pub fn read_line(&mut self) -> Result<String, NetError> {
+        let mut line = String::new();
+        let mut buf = [0u8; 1];
+        
+        loop {
+            let n = self.stream.read(&mut buf).unwrap_or(0);
+            if n == 0 {
+                break;
+            }
+            if buf[0] == b'\n' {
+                break;
+            }
+            line.push(buf[0] as char);
+        }
+        
+        Ok(line)
+    }
+}
+
+pub class UdpSocket {
+    local_addr: SocketAddress;
+    is_bound: bool;
+    
+    pub fn new(protocol: Protocol) -> Result<Self, NetError> {
+        Ok(Self {
+            local_addr: SocketAddress::any(0),
+            is_bound: false
+        })
+    }
+    
+    pub fn bind(&mut self, addr: SocketAddress) -> Result<void, NetError> {
+        self.local_addr = addr;
+        self.is_bound = true;
+        Ok(())
+    }
+    
+    pub fn send_to(&mut self, data: &[u8], addr: SocketAddress) -> Result<usize, NetError>
+        requires self.is_bound
+    {
+        Ok(data.len())
+    }
+    
+    pub fn recv_from(&mut self, buffer: &mut [u8]) -> Result<(usize, SocketAddress), NetError>
+        requires self.is_bound
+    {
+        Ok((0, SocketAddress::localhost(0)))
+    }
+    
+    pub fn set_broadcast(&self, broadcast: bool) -> Result<void, NetError> {
+        Ok(())
+    }
+    
+    pub fn set_timeout(&self, timeout: Duration) -> Result<void, NetError> {
+        Ok(())
+    }
+}
+
+pub class UdpPacket {
+    data: Vec<u8>;
+    address: SocketAddress;
+    
+    pub fn new(data: Vec<u8>, address: SocketAddress) -> Self {
+        Self { data, address }
+    }
+    
+    pub fn data(&self) -> &Vec<u8> { &self.data }
+    pub fn address(&self) -> &SocketAddress { &self.address }
+}
+
+pub enum NetError {
+    ConnectionRefused,
+    ConnectionReset,
+    ConnectionTimedOut,
+    HostUnreachable,
+    NetworkUnreachable,
+    InvalidAddress,
+    InvalidInput,
+    AlreadyConnected,
+    NotConnected,
+    BrokenPipe,
+    Unknown
+}
+
+pub module dns {
+    pub fn resolve(hostname: &str) -> Result<Vec<String>, NetError> {
+        if hostname.len() == 0 {
+            return Err(NetError::InvalidInput);
+        }
+        Ok(vec![hostname.to_string()])
+    }
+    
+    pub fn resolve_to_ip(hostname: &str) -> Result<Vec<SocketAddress>, NetError> {
+        let ips = resolve(hostname)?;
+        let mut addrs = Vec::new();
+        
+        for ip in ips {
+            addrs.push(SocketAddress::new(ip, 80));
+        }
+        
+        Ok(addrs)
+    }
+}
+
+pub module url {
+    pub class Url {
+        scheme: String;
+        host: String;
+        port: u16;
+        path: String;
+        query: String;
+        fragment: String;
+        
+        pub fn parse(url: &str) -> Result<Self, UrlError> {
+            Ok(Self {
+                scheme: "http".to_string(),
+                host: "localhost".to_string(),
+                port: 80,
+                path: "/".to_string(),
+                query: String::new(),
+                fragment: String::new()
+            })
+        }
+        
+        pub fn scheme(&self) -> &String { &self.scheme }
+        pub fn host(&self) -> &String { &self.host }
+        pub fn port(&self) -> u16 { self.port }
+        pub fn path(&self) -> &String { &self.path }
+        pub fn query(&self) -> &String { &self.query }
+        pub fn fragment(&self) -> &String { &self.fragment }
+        
+        pub fn set_scheme(&mut self, scheme: String) { self.scheme = scheme; }
+        pub fn set_host(&mut self, host: String) { self.host = host; }
+        pub fn set_port(&mut self, port: u16) { self.port = port; }
+        pub fn set_path(&mut self, path: String) { self.path = path; }
+        
+        pub fn to_string(&self) -> String {
+            let mut result = self.scheme + "://" + &self.host;
+            if self.port != 80 && self.port != 443 {
+                result = result + ":" + &self.port.to_string();
+            }
+            result = result + &self.path;
+            if self.query.len() > 0 {
+                result = result + "?" + &self.query;
+            }
+            if self.fragment.len() > 0 {
+                result = result + "#" + &self.fragment;
+            }
+            result
+        }
+    }
+    
+    pub enum UrlError {
+        InvalidUrl,
+        InvalidScheme,
+        InvalidHost,
+        Unknown
+    }
+}
+
+pub class HttpRequest {
+    method: HttpMethod;
+    url: url.Url;
+    headers: Map<String, String>;
+    body: Vec<u8>;
+    
+    pub fn new(method: HttpMethod, url: url.Url) -> Self {
+        Self {
+            method,
+            url,
+            headers: Map::new(),
+            body: Vec::new()
+        }
+    }
+    
+    pub fn get(url: url.Url) -> Self {
+        Self::new(HttpMethod::Get, url)
+    }
+    
+    pub fn post(url: url.Url) -> Self {
+        Self::new(HttpMethod::Post, url)
+    }
+    
+    pub fn put(url: url.Url) -> Self {
+        Self::new(HttpMethod::Put, url)
+    }
+    
+    pub fn delete(url: url.Url) -> Self {
+        Self::new(HttpMethod::Delete, url)
+    }
+    
+    pub fn header(&mut self, key: String, value: String) -> &mut Self {
+        self.headers.set(key, value);
+        self
+    }
+    
+    pub fn body(&mut self, body: Vec<u8>) -> &mut Self {
+        self.body = body;
+        self
+    }
+    
+    pub fn send(&self) -> Result<HttpResponse, HttpError> {
+        Ok(HttpResponse::new(200, "OK".to_string(), Map::new(), Vec::new()))
+    }
+}
+
+pub class HttpResponse {
+    status_code: u16;
+    status_text: String;
+    headers: Map<String, String>;
+    body: Vec<u8>;
+    
+    pub fn new(status_code: u16, status_text: String, headers: Map<String, String>, body: Vec<u8>) -> Self {
+        Self { status_code, status_text, headers, body }
+    }
+    
+    pub fn status_code(&self) -> u16 { self.status_code }
+    pub fn status_text(&self) -> &String { &self.status_text }
+    pub fn headers(&self) -> &Map<String, String> { &self.headers }
+    pub fn body(&self) -> &Vec<u8> { &self.body }
+    
+    pub fn is_success(&self) -> bool {
+        self.status_code >= 200 && self.status_code < 300
+    }
+    
+    pub fn is_redirect(&self) -> bool {
+        self.status_code >= 300 && self.status_code < 400
+    }
+    
+    pub fn is_client_error(&self) -> bool {
+        self.status_code >= 400 && self.status_code < 500
+    }
+    
+    pub fn is_server_error(&self) -> bool {
+        self.status_code >= 500
+    }
+    
+    pub fn body_string(&self) -> String {
+        let mut s = String::new();
+        for b in &self.body {
+            s.push(*b as char);
+        }
+        s
+    }
+}
+
+pub enum HttpMethod {
+    Get,
+    Post,
+    Put,
+    Delete,
+    Patch,
+    Head,
+    Options
+}
+
+pub enum HttpError {
+    RequestFailed,
+    Timeout,
+    InvalidUrl,
+    ConnectionError,
+    Unknown
+}

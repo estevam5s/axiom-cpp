@@ -1,0 +1,10 @@
+module hello;
+
+import std.console.Console;
+
+class HelloWorld {
+    pub fn main() -> void {
+        Console.println("Hello, Axiom++ World!");
+        Console.println("Welcome to the future of programming!");
+    }
+}

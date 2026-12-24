@@ -1,0 +1,273 @@
+module calculator;
+
+import std.console.Console;
+
+interface Operation {
+    fn execute(a: f64, b: f64) -> f64;
+    fn get_symbol() -> String;
+    fn get_name() -> String;
+}
+
+class AddOperation implements Operation {
+    pub fn execute(a: f64, b: f64) -> f64 {
+        a + b
+    }
+    
+    pub fn get_symbol() -> String {
+        "+".to_string()
+    }
+    
+    pub fn get_name() -> String {
+        "Addition".to_string()
+    }
+}
+
+class SubtractOperation implements Operation {
+    pub fn execute(a: f64, b: f64) -> f64 {
+        a - b
+    }
+    
+    pub fn get_symbol() -> String {
+        "-".to_string()
+    }
+    
+    pub fn get_name() -> String {
+        "Subtraction".to_string()
+    }
+}
+
+class MultiplyOperation implements Operation {
+    pub fn execute(a: f64, b: f64) -> f64 {
+        a * b
+    }
+    
+    pub fn get_symbol() -> String {
+        "*".to_string()
+    }
+    
+    pub fn get_name() -> String {
+        "Multiplication".to_string()
+    }
+}
+
+class DivideOperation implements Operation {
+    pub fn execute(a: f64, b: f64) -> f64
+        requires b != 0.0
+    {
+        if b == 0.0 {
+            panic("Division by zero is not allowed");
+        }
+        a / b
+    }
+    
+    pub fn get_symbol() -> String {
+        "/".to_string()
+    }
+    
+    pub fn get_name() -> String {
+        "Division".to_string()
+    }
+}
+
+class PowerOperation implements Operation {
+    pub fn execute(a: f64, b: f64) -> f64 {
+        a.pow(b)
+    }
+    
+    pub fn get_symbol() -> String {
+        "^".to_string()
+    }
+    
+    pub fn get_name() -> String {
+        "Power".to_string()
+    }
+}
+
+class ModuloOperation implements Operation {
+    pub fn execute(a: f64, b: f64) -> f64
+        requires b != 0.0
+    {
+        if b == 0.0 {
+            panic("Modulo by zero is not allowed");
+        }
+        a % b
+    }
+    
+    pub fn get_symbol() -> String {
+        "%".to_string()
+    }
+    
+    pub fn get_name() -> String {
+        "Modulo".to_string()
+    }
+}
+
+class Calculator {
+    operations: Map<String, Operation>;
+    history: Vec<CalculationRecord>;
+    
+    pub fn new() -> Self {
+        let mut calc = Self {
+            operations: Map::new(),
+            history: Vec::new()
+        };
+        calc.register_default_operations();
+        calc
+    }
+    
+    fn register_default_operations(&mut self) -> void {
+        self.operations.set("+".to_string(), AddOperation::new());
+        self.operations.set("-".to_string(), SubtractOperation::new());
+        self.operations.set("*".to_string(), MultiplyOperation::new());
+        self.operations.set("/".to_string(), DivideOperation::new());
+        self.operations.set("^".to_string(), PowerOperation::new());
+        self.operations.set("%".to_string(), ModuloOperation::new());
+    }
+    
+    pub fn calculate(&mut self, a: f64, operator: String, b: f64) -> Result<f64, String> {
+        match self.operations.get(&operator) {
+            Some(op) => {
+                let result = op.execute(a, b);
+                self.history.push(CalculationRecord::new(a, operator, b, result));
+                Ok(result)
+            },
+            None => Err("Unknown operator: " + operator)
+        }
+    }
+    
+    pub fn add_operation(&mut self, symbol: String, operation: Operation) -> void {
+        self.operations.set(symbol, operation);
+    }
+    
+    pub fn get_history(&self) -> &Vec<CalculationRecord> {
+        &self.history
+    }
+    
+    pub fn clear_history(&mut self) -> void {
+        self.history.clear();
+    }
+    
+    pub fn show_available_operations(&self) -> void {
+        Console.println("Available operations:");
+        let keys = self.operations.keys();
+        for key in keys {
+            if let Some(op) = self.operations.get(key) {
+                Console.println("  " + op.get_symbol() + " - " + op.get_name());
+            }
+        }
+    }
+}
+
+class CalculationRecord {
+    operand_a: f64;
+    operator: String;
+    operand_b: f64;
+    result: f64;
+    
+    pub fn new(a: f64, op: String, b: f64, result: f64) -> Self {
+        Self {
+            operand_a: a,
+            operator: op,
+            operand_b: b,
+            result: result
+        }
+    }
+    
+    pub fn to_string(&self) -> String {
+        self.operand_a.to_string() + " " + 
+        self.operator + " " + 
+        self.operand_b.to_string() + 
+        " = " + 
+        self.result.to_string()
+    }
+}
+
+class CalculatorApp {
+    calculator: Calculator;
+    
+    pub fn new() -> Self {
+        Self {
+            calculator: Calculator::new()
+        }
+    }
+    
+    pub fn run(&mut self) -> void {
+        Console.println("========================================");
+        Console.println("     Welcome to Axiom++ Calculator!");
+        Console.println("========================================");
+        Console.println("");
+        
+        self.calculator.show_available_operations();
+        Console.println("");
+        
+        self.run_demo();
+        
+        Console.println("");
+        Console.println("Calculation History:");
+        Console.println("-------------------");
+        let history = self.calculator.get_history();
+        for i in 0..history.len() {
+            if let Some(record) = history.get(i) {
+                Console.println(record.to_string());
+            }
+        }
+        
+        Console.println("");
+        Console.println("========================================");
+        Console.println("     Thank you for using Axiom++!");
+        Console.println("========================================");
+    }
+    
+    fn run_demo(&mut self) -> void {
+        Console.println("Running demo calculations...");
+        Console.println("");
+        
+        let a = 10.0;
+        let b = 5.0;
+        
+        match self.calculator.calculate(a, "+".to_string(), b) {
+            Ok(result) => Console.println(a.to_string() + " + " + b.to_string() + " = " + result.to_string()),
+            Err(e) => Console.println("Error: " + e)
+        }
+        
+        match self.calculator.calculate(a, "-".to_string(), b) {
+            Ok(result) => Console.println(a.to_string() + " - " + b.to_string() + " = " + result.to_string()),
+            Err(e) => Console.println("Error: " + e)
+        }
+        
+        match self.calculator.calculate(a, "*".to_string(), b) {
+            Ok(result) => Console.println(a.to_string() + " * " + b.to_string() + " = " + result.to_string()),
+            Err(e) => Console.println("Error: " + e)
+        }
+        
+        match self.calculator.calculate(a, "/".to_string(), b) {
+            Ok(result) => Console.println(a.to_string() + " / " + b.to_string() + " = " + result.to_string()),
+            Err(e) => Console.println("Error: " + e)
+        }
+        
+        match self.calculator.calculate(a, "^".to_string(), 2.0) {
+            Ok(result) => Console.println(a.to_string() + " ^ 2 = " + result.to_string()),
+            Err(e) => Console.println("Error: " + e)
+        }
+        
+        match self.calculator.calculate(a, "%".to_string(), b) {
+            Ok(result) => Console.println(a.to_string() + " % " + b.to_string() + " = " + result.to_string()),
+            Err(e) => Console.println("Error: " + e)
+        }
+        
+        let x = 7.0;
+        let y = 3.0;
+        
+        match self.calculator.calculate(x, "+".to_string(), y) {
+            Ok(result) => Console.println(x.to_string() + " + " + y.to_string() + " = " + result.to_string()),
+            Err(e) => Console.println("Error: " + e)
+        }
+    }
+}
+
+class Main {
+    pub fn main() -> void {
+        let mut app = CalculatorApp::new();
+        app.run();
+    }
+}

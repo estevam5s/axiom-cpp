@@ -1,0 +1,48 @@
+module ex20_comprehensive;
+
+import std.console.Console;
+
+class Product {
+    id: i32;
+    name: String;
+    price: f64;
+}
+
+class Order {
+    id: i32;
+    total: f64;
+    status: i32;
+}
+
+fn calculate_total(products: i32, base_price: f64) -> f64 {
+    return products * base_price * 1.1;
+}
+
+class ComprehensiveDemo {
+    pub fn main() -> void {
+        Console.println("=== Example #20: Comprehensive ===");
+        Console.println("");
+        
+        let mut product = Product {};
+        product.id = 1;
+        product.name = "Laptop";
+        product.price = 999.99;
+        
+        Console.println("Product: " + product.name);
+        Console.println("Price: " + product.price.to_string());
+        
+        let total = calculate_total(2, product.price);
+        Console.println("Total for 2: " + total.to_string());
+        
+        let mut order = Order {};
+        order.id = 100;
+        order.total = total;
+        order.status = 1;
+        
+        Console.println("Order ID: " + order.id.to_string());
+        
+        if order.status == 1 {
+            Console.println("Order is processing");
+        }
+    }
+}

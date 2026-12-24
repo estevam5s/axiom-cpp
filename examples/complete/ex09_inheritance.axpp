@@ -1,0 +1,41 @@
+module ex09_inheritance;
+
+import std.console.Console;
+
+class Animal {
+    name: String;
+    age: i32;
+}
+
+class Dog {
+    name: String;
+    age: i32;
+    breed: String;
+}
+
+class Cat {
+    name: String;
+    age: i32;
+    color: String;
+}
+
+class InheritanceDemo {
+    pub fn main() -> void {
+        Console.println("=== Example #9: Inheritance ===");
+        Console.println("");
+        
+        let mut dog = Dog {};
+        dog.name = "Rex";
+        dog.age = 3;
+        dog.breed = "Labrador";
+        
+        Console.println("Dog: " + dog.name + ", " + dog.breed);
+        
+        let mut cat = Cat {};
+        cat.name = "Whiskers";
+        cat.age = 2;
+        cat.color = "Orange";
+        
+        Console.println("Cat: " + cat.name + ", " + cat.color);
+    }
+}

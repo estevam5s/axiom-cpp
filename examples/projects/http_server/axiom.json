@@ -1,0 +1,8 @@
+{
+  "name": "http_server",
+  "version": "1.0.0",
+  "edition": "2026",
+  "description": "A concurrent HTTP server built with Axiom++ Actor Model",
+  "targets": ["x86_64-apple-darwin"],
+  "dependencies": {}
+}

@@ -1,0 +1,28 @@
+[package]
+name = "axiom"
+version = "1.0.0"
+edition = "2021"
+authors = ["Axiom++ Team <team@axiomlang.org>"]
+description = "Official CLI for Axiom++ programming language"
+license = "MIT"
+repository = "https://github.com/axiomlang/axiom"
+
+[dependencies]
+clap = { version = "4.0", features = ["derive"] }
+toml = "0.5"
+serde = { version = "1.0", features = ["derive"] }
+dirs = "4.0"
+which = "4.2"
+colored = "2.0"
+
+[bin]
+name = "axiom"
+path = "src/main.rs"
+
+[[bin]]
+name = "axiomc"
+path = "src/axiomc.rs"
+
+[features]
+default = []
+dev = []
