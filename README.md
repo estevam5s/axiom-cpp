@@ -1,24 +1,74 @@
-# Axiom++ - Linguagem de Programação
+<div align="center">
 
-**Versão:** 1.1.0  
-**Extensão:** `.axpp`
+<img src="docs/marca/logo.svg" alt="Logo: Axiom++" width="120" />
+
+# Axiom++: linguagem de programação
+
+**Linguagem orientada a objetos com compilador próprio, gerenciador de projetos e biblioteca padrão.**
+
+Projeto de criação de linguagem: o compilador `axiomc` em C++, a ferramenta `axiom` em Rust, a biblioteca padrão escrita na própria linguagem e exemplos em arquivos `.axpp`.
+
+🔗 **Exemplos:** [examples/](examples/) · **Documentação:** [docs/](docs/)
+
+> 🤝 **Vai continuar o projeto (você ou outro agente/dev)?** O compilador está em `axiomc/` (CMake) e a ferramenta de linha de comando em `axiom/` (Cargo). Compile os dois antes de rodar os exemplos.
+
+<br/>
+
+![C++](https://img.shields.io/badge/C%2B%2B-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)
+![Rust](https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white)
+![CMake](https://img.shields.io/badge/CMake-064F8C?style=for-the-badge&logo=cmake&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Versão 1.1.0](https://img.shields.io/badge/Vers%C3%A3o_1.1.0-1D2B53?style=for-the-badge&logoColor=white)
+
+</div>
 
 ---
 
-## Sumário
+## 📑 Sumário
 
-1. [Sobre a Linguagem](#sobre-a-linguagem)
-2. [Instalação](#instalação)
-3. [Criando um Projeto](#criando-um-projeto)
-4. [Compilando](#compilando)
-5. [Executando](#executando)
-6. [Exemplo: Calculadora](#exemplo-calculadora)
-7. [Estrutura de Diretórios](#estrutura-de-diretórios)
-8. [Recursos da Linguagem](#recursos-da-linguagem)
+1. [O que é](#-o-que-é)
+2. [É um SaaS ou Micro-SaaS?](#-é-um-saas-ou-micro-saas)
+3. [Visão geral em números](#-visão-geral-em-números)
+4. [Sobre a Linguagem](#-sobre-a-linguagem)
+5. [Instalação](#-instalação)
+6. [Criando um Projeto](#-criando-um-projeto)
+7. [Compilando](#-compilando)
+8. [Executando](#-executando)
+9. [Exemplo: Calculadora](#-exemplo-calculadora)
+10. [Estrutura de Diretórios](#-estrutura-de-diretórios)
+11. [Recursos da Linguagem](#-recursos-da-linguagem)
+12. [Comandos da CLI](#-comandos-da-cli)
+13. [Próximos Passos](#-próximos-passos)
+14. [Perguntas frequentes](#-perguntas-frequentes)
+15. [Licença](#-licença)
 
 ---
 
-## Sobre a Linguagem
+## 🎯 O que é
+
+Axiom++: linguagem de programação orientada a objetos com compilador próprio em C++ (axiomc), gerenciador de projetos em Rust, biblioteca padrão, documentação e exemplos. Arquivos .axpp.
+
+---
+
+## 🏷 É um SaaS ou Micro-SaaS?
+
+Projeto técnico de linguagem de programação. Não é um serviço.
+
+---
+
+## 📊 Visão geral em números
+
+| Item | Quantidade |
+|---|---|
+| Arquivos no repositório | 68 |
+| Linhas de código | 9.517 |
+| Linguagens principais | Axiom++, C++, Python, cabeçalhos C++ |
+
+Contagem de 25/12/2026, sem dependências nem arquivos gerados pela instalação.
+
+---
+
+## 🔎 Sobre a Linguagem
 
 Axiom++ é uma linguagem de programação de propósito geral, fortemente orientada a objetos, projetada para fornecer **performance de nível C++** com **segurança moderna**.
 
@@ -34,7 +84,7 @@ Axiom++ é uma linguagem de programação de propósito geral, fortemente orient
 
 ---
 
-## Instalação
+## 💻 Instalação
 
 ### Pré-requisitos
 
@@ -77,7 +127,7 @@ cargo build --release
 
 ---
 
-## Criando um Projeto
+## 📌 Criando um Projeto
 
 ### Usando a CLI
 
@@ -125,7 +175,7 @@ EOF
 
 ---
 
-## Compilando
+## 📌 Compilando
 
 ### Build Padrão (Debug)
 
@@ -171,7 +221,7 @@ axiom build --target aarch64-apple-darwin
 
 ---
 
-## Executando
+## 📌 Executando
 
 ### Compilar e Executar
 
@@ -187,7 +237,7 @@ axiom run arquivo.axpp -- arg1 arg2 arg3
 
 ---
 
-## Exemplo: Calculadora
+## 📝 Exemplo: Calculadora
 
 ### Estrutura do Projeto
 
@@ -260,7 +310,7 @@ Calculation History:
 
 ---
 
-## Estrutura de Diretórios
+## 🧠 Estrutura de Diretórios
 
 ```
 language/
@@ -290,7 +340,7 @@ language/
 
 ---
 
-## Recursos da Linguagem
+## 🧩 Recursos da Linguagem
 
 ### Hello World
 
@@ -389,7 +439,7 @@ class UserService {
 
 ---
 
-## Comandos da CLI
+## ⌨ Comandos da CLI
 
 | Comando | Descrição |
 |---------|-----------|
@@ -406,7 +456,7 @@ class UserService {
 
 ---
 
-## Próximos Passos
+## 🔭 Próximos Passos
 
 1. Explore os exemplos em `examples/`
 2. Leia o whitepaper em `docs/whitepaper/`
@@ -416,3 +466,27 @@ class UserService {
 ---
 
 **Axiom++** - A linguagem de programação do futuro.
+
+---
+
+## ❓ Perguntas frequentes
+
+**Qual é a extensão dos arquivos?**
+`.axpp`.
+
+**Está pronta para produção?**
+Não há registro de uso em produção. Trate como projeto de estudo de compiladores.
+
+---
+
+## 📄 Licença
+
+Sem arquivo de licença neste repositório: até que uma seja incluída, valem os direitos do autor. Fale com [Estevam Souza](https://www.estevamsouza.com.br/contact) antes de reutilizar.
+
+---
+
+<div align="center">
+
+Feito por [Estevam Souza](https://www.estevamsouza.com.br)
+
+</div>
